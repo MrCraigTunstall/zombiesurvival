@@ -9,12 +9,12 @@ param(
     [ValidatePattern('^$|^[1-9][0-9]{0,19}$')][string]$GamemodeWorkshopId = '',
     [ValidatePattern('^$|^[1-9][0-9]{0,19}$')][string]$ContentWorkshopId = '',
     [switch]$DataStaticNavigation,
-    [ValidateSet('all','gamemode')][string]$Package = 'all',
+    [Alias('Package')][ValidateSet('all','gamemode')][string]$PackageSelection = 'all',
     [switch]$StageOnly
 )
 
 $ErrorActionPreference = 'Stop'
-$packages = if ($Package -eq 'gamemode') { @('gamemode') } else { @('gamemode','content') }
+$packages = if ($PackageSelection -eq 'gamemode') { @('gamemode') } else { @('gamemode','content') }
 Set-StrictMode -Version Latest
 if ($PSVersionTable.PSVersion -lt [version]'7.2') { throw 'Use PowerShell 7.2 or newer.' }
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot).TrimEnd('\', '/')
