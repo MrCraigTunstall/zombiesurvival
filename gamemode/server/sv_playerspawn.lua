@@ -64,9 +64,8 @@ function GM:PlayerSpawn(pl)
 	pcol.z = math.Clamp(pcol.z, 0, 2.5)
 	pl:SetPlayerColor(pcol)
 
+	pl:RemoveStatus("overridemodel", false, true)
 	if pl:Team() == TEAM_UNDEAD then
-		pl:RemoveStatus("overridemodel", false, true)
-
 		if not pl.Revived then
 			pl.DamagedBy = {}
 		end

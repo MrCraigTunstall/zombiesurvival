@@ -1,6 +1,8 @@
 local style = ZSHUDStyle
 local muted = style.Muted
 local healthColor = Color(0, 130, 0, 240)
+local healthText = Color(80, 210, 90)
+local healthBackdrop = Color(0, 0, 0, 110)
 local damageTrail = Color(110, 48, 38, 150)
 local poisonColor = Color(205, 205, 65)
 local bleedColor = Color(235, 80, 85)
@@ -107,6 +109,7 @@ function PANEL:Paint(width, height)
 	end
 	self.LastFraction, self.HealthAlive = fraction, alive
 	healthColor.r, healthColor.g = 130 * (1 - fraction), 130 * fraction
+	healthText.r, healthText.g = 230 - 150 * fraction, 80 + 130 * fraction
 	width = self.MeterWidth or width
 	local poison, bleed = lp:GetPoisonDamage(), lp:GetBleedDamage()
 	local ghoul = lp:GetStatus("ghoultouch")
@@ -149,8 +152,9 @@ function PANEL:Paint(width, height)
 		self.HealthCaption = style.Fit(ghosting and captions.health_ghosting or captions.health, "ZSHUDLabel", captionWidth)
 	end
 	local valueX = inset + captionWidth + 8 * scale
+	style.Card(0, 0, width, 104 * scale, nil, true, healthBackdrop)
 	draw.SimpleText(self.HealthCaption, "ZSHUDLabel", inset, 30 * scale, ghosting and ghostColor or muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-	draw.SimpleText(health, self.HealthFont, valueX, (self.StackMaximum and 25 or 30) * scale, healthColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	draw.SimpleText(health, self.HealthFont, valueX, (self.StackMaximum and 25 or 30) * scale, healthText, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	draw.SimpleText(self.HealthMaximumText, "ZSHUDLabel", self.StackMaximum and width - inset or valueX + self.HealthValueWidth + 8 * scale, (self.StackMaximum and 49 or 37) * scale, muted, self.StackMaximum and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	GAMEMODE:DrawHealthMeter(inset, 72 * scale, barwidth, 26 * scale, scale, fraction, healthColor, self.Trail, poison / maximum, poisonColor)
 	local statusX, statusY, statusWidth = inset, 112 * scale, barwidth
@@ -180,6 +184,8 @@ local colHealth = Color(0, 130, 0, 240)
 local colPoison = Color(220, 220, 0, 240)
 local meterFrame = Color(145, 145, 145, 230)
 local meterTrack = Color(0, 0, 0, 205)
+local meterLight = Color(255, 255, 255, 38)
+local meterShadow = Color(0, 0, 0, 140)
 function GM:DrawHealthMeter(x, y, width, height, scale, fraction, color, trail, poison, poisonTint)
  if width <= 0 or height <= 0 then return end
  local stroke = math.min(2 * scale, width * 0.25, height * 0.25)
@@ -194,6 +200,8 @@ function GM:DrawHealthMeter(x, y, width, height, scale, fraction, color, trail, 
  if fill > 0 then
   surface.SetDrawColor(color)
   surface.DrawRect(innerX, innerY, fill, innerHeight)
+  surface.SetDrawColor(meterLight)
+  surface.DrawRect(innerX, innerY, fill, math.min(scale, innerHeight))
  end
  if trail and trail > fraction then
   surface.SetDrawColor(damageTrail)
@@ -203,6 +211,10 @@ function GM:DrawHealthMeter(x, y, width, height, scale, fraction, color, trail, 
   surface.SetDrawColor(poisonTint or colPoison)
   surface.DrawRect(innerX + fill, innerY, innerWidth * math.min(poison, 1 - fraction), innerHeight * 16 / 26)
  end
+ surface.SetDrawColor(meterLight)
+ surface.DrawRect(x, y, width, math.min(scale, stroke))
+ surface.SetDrawColor(meterShadow)
+ surface.DrawRect(x, y + height - stroke, width, stroke)
 end
 
 function GM:DrawHealthBar(x, y, health, maxhealth, bartexture, screenscale, poisondamage)

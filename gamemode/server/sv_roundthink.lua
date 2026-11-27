@@ -7,6 +7,7 @@ local function Source(fn)
 end
 local stock = Source(nativePlayers) == '@lua/includes/modules/team.lua'
 	and Source(nativeIterator) == '@lua/includes/extensions/entity_iter.lua'
+	and type(nativeTeam) == 'function' and debug.getinfo(nativeTeam, 'S').what == 'C'
 	and Source(nativeIndex) == '@lua/includes/extensions/player.lua'
 	and Source(nativeGhost):find('/gamemode/meta/obj_player_extend.lua', 1, true) ~= nil
 	and type(nativeBase) == 'function' and debug.getinfo(nativeBase, 'S').what == 'C'
@@ -20,7 +21,7 @@ end
 local function GetRosters(humans, redeemers)
 	if not CanShare() then return team.GetPlayers(TEAM_HUMAN), nil, false end
 	for _, pl in nativeIterator() do
-		if getmetatable(pl) ~= playerMeta then return team.GetPlayers(TEAM_HUMAN), nil, false end
+		if getmetatable(pl) ~= playerMeta or pl.Team ~= nativeTeam then return team.GetPlayers(TEAM_HUMAN), nil, false end
 		local id = nativeTeam(pl)
 		if id == TEAM_HUMAN then humans[#humans + 1] = pl
 		elseif id == TEAM_REDEEMER then redeemers[#redeemers + 1] = pl end
@@ -63,8 +64,10 @@ local function ProcessRound(self, humanBuffer, redeemerBuffer)
 		end
 	end
 
-	local humans, redeemers, shared = GetRosters(humanBuffer, redeemerBuffer)
+	local humans, redeemers, shared
+	if not self.ZSBarricadeGhostCommandController or NextTick <= time then humans, redeemers, shared = GetRosters(humanBuffer, redeemerBuffer) end
 	if not self.ZSBarricadeGhostCommandController then
+	if not humans then humans, redeemers, shared = GetRosters(humanBuffer, redeemerBuffer) end
 	for _, pl in pairs(humans) do
 		if pl:GetBarricadeGhosting() then
 			shared = false
@@ -75,6 +78,8 @@ local function ProcessRound(self, humanBuffer, redeemerBuffer)
 	for _, pl in ipairs(redeemers) do
 		if pl:GetBarricadeGhosting() then pl:BarricadeGhostingThink() end
 	end
+	elseif humans and not shared and NextTick <= time then
+		redeemers = team.GetPlayers(TEAM_REDEEMER)
 	end
 
 
@@ -85,6 +90,10 @@ local function ProcessRound(self, humanBuffer, redeemerBuffer)
 
 	if NextTick <= time then
 		NextTick = time + 1
+		if not humans then
+			humans, redeemers, shared = GetRosters(humanBuffer, redeemerBuffer)
+			if not shared then redeemers = team.GetPlayers(TEAM_REDEEMER) end
+		end
 
 		for _, pl in ipairs(humans) do self:FlushCombatPoints(pl, time) end
 		for _, pl in ipairs(redeemers) do self:FlushCombatPoints(pl, time) end

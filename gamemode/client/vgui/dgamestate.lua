@@ -6,8 +6,10 @@ local muted, hostile = style.Muted, style.Danger
 local humanFace = Material("zombiesurvival/kleinerface2.png", "smooth")
 local zombieFace = Material("zombiesurvival/zombiehead", "smooth")
 local gradientLeft = surface.GetTextureID("gui/gradient")
-local humanCountColor = Color(0, 160, 255)
-local zombieCountColor = Color(220, 0, 0)
+local humanCountColor = Color(80, 175, 245)
+local zombieCountColor = Color(235, 80, 65)
+local counterBackground = Color(0, 0, 0, 190)
+local pointsColor = Color(225, 210, 160)
 local PANEL = {}
 
 local function PaintCaption(self, width, height)
@@ -139,7 +141,7 @@ function PANEL:RefreshText()
    color = hostile
   elseif pl:Team() == TEAM_HUMAN then
    score = translate.Format("points_x", pl:GetPoints())
-   color = hostile
+   color = pointsColor
   end
  end
  local hasTimer, hasScore = timeleft ~= nil, score ~= nil
@@ -190,7 +192,11 @@ function PANEL:Paint(width, height)
   surface.SetDrawColor(color_white)
   surface.SetMaterial(index == 1 and humanFace or zombieFace)
   surface.DrawTexturedRect(8 * scale, y, 48 * scale, 48 * scale)
-  draw.SimpleText((index == 1 and self.HumanCount or self.ZombieCount) or 0, "ZSHUDTitle", 61 * scale, y + 45 * scale, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+  surface.SetDrawColor(counterBackground)
+  surface.DrawRect(34 * scale, y + 32 * scale, 34 * scale, 21 * scale)
+  surface.SetDrawColor(color)
+  surface.DrawRect(34 * scale, y + 52 * scale, 34 * scale, scale)
+  draw.SimpleText((index == 1 and self.HumanCount or self.ZombieCount) or 0, "ZSHUDTitle", 51 * scale, y + 42 * scale, color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
  end
  return true
 end

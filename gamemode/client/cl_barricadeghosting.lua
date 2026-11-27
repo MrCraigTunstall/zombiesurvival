@@ -71,7 +71,10 @@ end)
 state:Bind("SetupMove", "ZSBarricadeGhostPrediction", function(pl, move, command)
  if not state.active or game.SinglePlayer() or pl ~= LocalPlayer() then return end
  gm:ObserveBarricadeGhostMode(pl)
- local brake = gm:UpdatePlayerBarricadeGhosting(pl, move:KeyDown(IN_ZOOM), move:GetOrigin(), move:KeyPressed(IN_ZOOM), command:CommandNumber())
+ local update = gm.UpdatePlayerBarricadeGhosting
+ local origin
+ if update ~= gm.ZSBarricadeGhostMoveUpdate then origin = move:GetOrigin() end
+ local brake = update(gm, pl, move:KeyDown(IN_ZOOM), origin, move:KeyPressed(IN_ZOOM), command:CommandNumber(), move)
  if brake then move:SetVelocity(vector_origin) end
 end)
 

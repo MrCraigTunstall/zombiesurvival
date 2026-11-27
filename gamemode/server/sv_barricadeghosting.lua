@@ -27,7 +27,10 @@ hook.Add("SetupMove", "ZSBarricadeGhosting", function(pl, move, command)
  local teamid = pl:Team()
  if teamid ~= TEAM_HUMAN and teamid ~= TEAM_REDEEMER and not state.active[pl] then return end
  gm:SyncBarricadeGhostPolicy(pl)
- if gm:UpdatePlayerBarricadeGhosting(pl, move:KeyDown(IN_ZOOM), move:GetOrigin(), move:KeyPressed(IN_ZOOM), command:CommandNumber()) then move:SetVelocity(vector_origin) end
+ local update = gm.UpdatePlayerBarricadeGhosting
+ local origin
+ if update ~= gm.ZSBarricadeGhostMoveUpdate then origin = move:GetOrigin() end
+ if update(gm, pl, move:KeyDown(IN_ZOOM), origin, move:KeyPressed(IN_ZOOM), command:CommandNumber(), move) then move:SetVelocity(vector_origin) end
 end)
 
 hook.Add("FinishMove", "ZSBarricadeGhosting", function(pl)

@@ -192,7 +192,7 @@ local function ItemPanelThink(self)
 			local discounted = price < math.ceil(itemtab.Worth)
 			self.m_Discounted = discounted
 			self.m_SalePriceLabel:SetText(tostring(price)); self.m_SalePriceLabel:SizeToContents()
-			self.m_SalePriceLabel:SetPos(self:GetWide() - U(24) - self.m_PriceLabel:GetWide() - self.m_SalePriceLabel:GetWide(), U(4))
+			self.m_SalePriceLabel:SetPos(self:GetWide() - U(20) - self.m_PriceLabel:GetWide() - self.m_SalePriceLabel:GetWide(), U(10))
 			self.m_SalePriceLabel:SetAlpha(255); self.m_PriceStrikethroughLabel:SetAlpha(255)
 			self.m_SalePriceLabel:SetVisible(discounted); self.m_PriceStrikethroughLabel:SetVisible(discounted)
 		end
@@ -208,9 +208,13 @@ end
 local function CreatePointRow(frame)
 	local row = vgui.Create("DPanel", frame)
 	row:SetTall(U(64)) row:SetTooltipPanelOverride("ZSShopTooltip")
-	row.Paint, row.Think, row.m_ShopFrame = GAMEMODE.PaintShopItem, ItemPanelThink, frame
+	row.Paint = function(self, width, height)
+		GAMEMODE.PaintShopItem(self, width, height)
+		ZSHUDStyle.Inset(U(6), U(6), U(44), height - U(12))
+	end
+	row.Think, row.m_ShopFrame = ItemPanelThink, frame
 	row.m_NameLabel = EasyLabel(row, "", "ZSMenuScaledBody", COLOR_WHITE)
-	row.m_NameLabel:SetPos(U(48), U(8))
+	row.m_NameLabel:SetPos(U(60), U(8))
 	row.m_DescriptionLabel = EasyLabel(row, "", "ZSMenuScaledSmall", GAMEMODE.ShopColors.muted)
 	row.m_PriceLabel = EasyLabel(row, "", "ZSMenuScaledSmall", COLOR_GRAY)
 	row.m_SalePriceLabel = EasyLabel(row, "", "ZSMenuScaledSmall", COLOR_YELLOW)
@@ -223,16 +227,16 @@ local function CreatePointRow(frame)
 	end
 	row.PerformLayout = function(self, width)
 		local price = self.m_PriceLabel
-		price:SetPos(width - U(20) - price:GetWide(), U(4))
+		price:SetPos(width - U(16) - price:GetWide(), U(10))
 		self.m_PriceStrikethroughLabel:CopyPos(price)
-		self.m_SalePriceLabel:SetPos(width - U(24) - price:GetWide() - self.m_SalePriceLabel:GetWide(), U(4))
+		self.m_SalePriceLabel:SetPos(width - U(20) - price:GetWide() - self.m_SalePriceLabel:GetWide(), U(10))
 		local x = width - U(36)
 		for _, button in ipairs({self.m_SellButton, self.m_BuyButton, self.m_AmmoButton}) do
 			if button:IsVisible() then button:SetPos(x, U(42)) x = x - U(20) end
 		end
-		self.m_NameLabel:SetWide(math.max(0, x - U(46))) self.m_NameLabel:SetTall(U(22))
-		self.m_DescriptionLabel:SetPos(U(48), U(30))
-		self.m_DescriptionLabel:SetSize(math.max(0, width - U(144)), U(22))
+		self.m_NameLabel:SetWide(math.max(0, width - U(212))) self.m_NameLabel:SetTall(U(22))
+		self.m_DescriptionLabel:SetPos(U(60), U(32))
+		self.m_DescriptionLabel:SetSize(math.max(0, width - U(212)), U(22))
 	end
 	return row
 end
@@ -260,7 +264,7 @@ local function BindPointRow(row, entry, list)
 	if model then
 		if not IsValid(row.m_ModelPanel) then
 			row.m_ModelPanel = vgui.Create("DModelPanel", row)
-			row.m_ModelPanel:SetSize(U(32), U(32)) row.m_ModelPanel:SetPos(U(4), U(4))
+			row.m_ModelPanel:SetSize(U(40), U(40)) row.m_ModelPanel:SetPos(U(8), U(12))
 		end
 		local panel = row.m_ModelPanel
 		if row.m_Model ~= model then
@@ -379,7 +383,7 @@ function GM:OpenPointsShop()
 		old:Remove()
 	end
 
-	local wid, hei = math.min(ScrW() - U(32), U(900)), math.min(ScrH() * 0.82, U(650))
+	local wid, hei = math.min(ScrW() - U(32), U(900)), math.min(ScrH() * 0.82, U(610))
 	
 	local frame = vgui.Create("DFrame")
 	frame:SetSize(wid, hei)

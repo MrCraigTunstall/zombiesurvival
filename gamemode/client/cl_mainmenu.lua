@@ -7,7 +7,7 @@ local function Layout(menu)
 	menu.LayoutDirty = nil
 	if menu.LayoutWidth == width and menu.LayoutHeight == height then return end
 	menu.LayoutWidth, menu.LayoutHeight = width, height
-	menu:SetSize(math.min(U(1040), width - U(32)), math.min(U(640), height - U(64)))
+	menu:SetSize(math.min(U(1040), width - U(32)), math.min(U(600), height - U(64)))
 	menu:Center()
 	menu.Scroll:GetVBar():SetWide(U(12))
 	menu.Navigation:GetVBar():SetWide(U(10))
@@ -123,14 +123,18 @@ function GM:ShowHelp()
 			button.ActionID = action[1]
 			button.NavigationAction = #menu.Cards < 4
 			button.Paint = function(panel, width, height)
-				style.Button(0, 0, width, height, panel.Hovered or panel.Depressed, panel.NavigationAction, false)
+				style.Button(0, 0, width, height, panel.Hovered or panel.Depressed, false, false)
 				style.Inset(U(12), U(12), U(32), U(32))
+				surface.SetDrawColor(panel.NavigationAction and colors.accent or colors.border)
+				surface.DrawRect(0, U(8), U(panel.NavigationAction and 3 or 1), height - U(16))
+				surface.SetDrawColor(colors.border)
+				surface.DrawRect(U(14), U(52), width - U(28), math.max(1, U(1)))
 			end
 			button.DoClick = function() if IsValid(menu) then menu:Close() callback() end end
 			button.Icon = vgui.Create("DImage", button)
 			button.Icon:SetImage(action[4])
 			button.Icon:SetMouseInputEnabled(false)
-			button.Title = EasyLabel(button, translate.Get(action[1]), "ZSMenuScaledBody", colors.text)
+			button.Title = EasyLabel(button, translate.Get(action[1]), "ZSMenuScaledHeading", colors.text)
 			button.Title:SetMouseInputEnabled(false)
 			button.Title:SetContentAlignment(4)
 			button.Title:SetWrap(true)
@@ -176,7 +180,7 @@ function GM:ShowHelp()
 			local gap = U(12)
 			local columns = math.max(1, math.min(2, math.floor((available + gap) / (U(250) + gap))))
 			local buttonWidth = (available - (columns - 1) * gap) / columns
-			local buttonHeight = U(panel.Short and 64 or 108)
+			local buttonHeight = U(panel.Short and 64 or 100)
 			local navigationCount, contentCount = 0, 0
 			for _, button in ipairs(panel.Cards) do
 				button.Short = panel.Short

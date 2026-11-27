@@ -1,8 +1,9 @@
 surface.CreateFont("ZSMenuTitle", {font = "hidden_vrs", size = 26, weight = 0, antialias = true, extended = true})
 surface.CreateFont("ZSMenuBody", {font = "Roboto", size = 16, weight = 500, antialias = true, extended = true})
+surface.CreateFont("ZSMenuHeading", {font = "Roboto", size = 18, weight = 600, antialias = true, extended = true})
 surface.CreateFont("ZSMenuSmall", {font = "Roboto", size = 13, weight = 500, antialias = true, extended = true})
 
-local scaledFonts = {Title = {26, 0, "hidden_vrs"}, Body = {16, 500}, Small = {13, 500}}
+local scaledFonts = {Title = {26, 0, "hidden_vrs"}, Heading = {18, 600}, Body = {16, 500}, Small = {13, 500}}
 function GM:RefreshMenuScale()
 	local width, height = ScrW(), ScrH()
 	local scale = math.max(1, math.min(2, width / 1920, height / 1080))
@@ -17,9 +18,9 @@ GM:RefreshMenuScale()
 hook.Add("OnScreenSizeChanged", "ZSMenuScaledFonts", function() GAMEMODE:RefreshMenuScale() end)
 
 local style = ZSHUDStyle
-GM.ShopColors = {background = style.Background, header = Color(100, 100, 100, 100), row = Color(18, 18, 18, 185),
+GM.ShopColors = {background = style.Background, header = Color(45, 45, 45, 195), row = Color(18, 18, 18, 185),
 	hover = Color(42, 42, 42, 220), selected = Color(40, 20, 20, 210), accent = style.Accent,
-	muted = style.Muted, border = style.Border, text = style.Text, warning = style.Warning}
+	muted = style.Muted, border = style.Border, text = style.Text, warning = style.Warning, highlight = Color(255, 255, 255, 14)}
 local colors = GM.ShopColors
 
 local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
@@ -31,7 +32,9 @@ function GM:PaintShopFrame(width, height)
 	surface.DrawRect(0, 0, width, U(headerHeight))
 	surface.SetDrawColor(colors.border)
 	surface.DrawRect(0, U(headerHeight), width, math.max(1, U(1)))
-	if height > U(150) then surface.DrawRect(U(12), height - U(50), width - U(24), math.max(1, U(1))) end
+	surface.SetDrawColor(colors.accent)
+	surface.DrawRect(U(16), U(headerHeight - 2), math.min(U(56), math.max(0, width - U(32))), math.max(1, U(2)))
+	if height > U(150) then style.Inset(U(12), height - U(50), width - U(24), U(42)) end
 end
 
 function GM:StyleShopFrame(frame)
@@ -65,8 +68,16 @@ function GM:PaintShopItem(width, height)
 	local selected = self.On or self.Selected
 	surface.SetDrawColor(selected and colors.selected or self.Hovered and colors.hover or colors.row)
 	surface.DrawRect(0, 0, width, height)
+	if self.PriceLabel then
+		style.Inset(width - U(112), U(6), U(106), height - U(12))
+	elseif self.m_PriceLabel then
+		style.Inset(width - U(140), U(6), U(134), height - U(12))
+	end
+	surface.SetDrawColor(colors.highlight)
+	surface.DrawRect(1, 1, width - 2, math.max(1, U(1)))
 	surface.SetDrawColor(selected and colors.accent or colors.border)
 	surface.DrawOutlinedRect(0, 0, width, height)
+	if selected then surface.DrawRect(0, 0, math.max(2, U(3)), height) end
 end
 
 function GM:PaintShopSearch(width, height)

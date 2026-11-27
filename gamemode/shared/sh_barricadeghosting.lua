@@ -359,7 +359,7 @@ local function Brake(pl, data, commandNumber)
  return false
 end
 
-function GM:UpdatePlayerBarricadeGhosting(pl, zoomDown, origin, pressed, commandNumber)
+function GM:UpdatePlayerBarricadeGhosting(pl, zoomDown, origin, pressed, commandNumber, movement)
  if not IsValid(pl) then return false end
  if CLIENT and game.SinglePlayer() then return false end
  local data = Data(pl)
@@ -405,19 +405,21 @@ function GM:UpdatePlayerBarricadeGhosting(pl, zoomDown, origin, pressed, command
  end
  if mode == 3 then
   local version = data.version
-  local inside = self:IsPlayerInsideBarricade(pl, false, origin)
+  local inside = self:IsPlayerInsideBarricade(pl, false, origin or movement and movement:GetOrigin())
   if IsValid(pl) and data.version == version and not inside then Commit(self, pl, 0, true, commandNumber) end
   return false
  end
  local blocked = self:GetBarricadeGhostPolicy(pl)
  if not blocked and zoomDown then return Brake(pl, data, commandNumber) end
  local version = data.version
- local inside = self:IsPlayerInsideBarricade(pl, false, origin)
+ local inside = self:IsPlayerInsideBarricade(pl, false, origin or movement and movement:GetOrigin())
  if not IsValid(pl) or data.version ~= version then return false end
  if inside then return Brake(pl, data, commandNumber) end
  Commit(self, pl, 0, true, commandNumber)
  return false
 end
+
+GM.ZSBarricadeGhostMoveUpdate = GM.UpdatePlayerBarricadeGhosting
 
 function GM:ResetBarricadeGhosting(pl, publish)
  if not IsValid(pl) then return end

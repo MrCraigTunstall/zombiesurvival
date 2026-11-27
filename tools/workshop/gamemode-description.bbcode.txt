@@ -15,7 +15,7 @@ Select Zombie Survival from Garry's Mod's gamemode menu. Zombie Survival and Zom
 [*]A fully redesigned F1 menu with clear navigation, readable tabbed shops and the familiar two-team scoreboard.
 [*]Sharper text and resolution scaling from compact screens to 4K, with cached layouts and reusable menus.
 [/list]
-The gallery shows the current interface in Garry's Mod. Scenes are staged to show the HUD and menus clearly.
+The gallery was captured in Garry's Mod at 4K. Scenes are staged to show the HUD and menus clearly.
 
 [h1]Play your way[/h1]
 [list]
