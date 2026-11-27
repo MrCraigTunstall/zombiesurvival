@@ -2,9 +2,12 @@ surface.CreateFont("ZSRoundHUDTitle", {font = "Roboto", size = 18, weight = 700,
 surface.CreateFont("ZSRoundHUDText", {font = "Roboto", size = 14, weight = 500, antialias = true, extended = true})
 surface.CreateFont("ZSRoundHUDCounter", {font = "Roboto", size = 18, weight = 700, antialias = true, extended = true})
 local style = ZSHUDStyle
-local muted, accent, hostile = style.Muted, style.Accent, style.Danger
+local muted, hostile = style.Muted, style.Danger
 local humanFace = Material("zombiesurvival/kleinerface2.png", "smooth")
 local zombieFace = Material("zombiesurvival/zombiehead", "smooth")
+local gradientLeft = surface.GetTextureID("gui/gradient")
+local humanCountColor = Color(0, 160, 255)
+local zombieCountColor = Color(220, 0, 0)
 local PANEL = {}
 
 local function PaintCaption(self, width, height)
@@ -69,14 +72,14 @@ function PANEL:PerformLayout()
  self:SetSize(width, (compact and 112 or 132) * scale)
  local margin = math.floor(16 * scale)
  self:SetPos(margin, margin)
- self.m_Text1:SetSize(width - padding * 2, 24 * scale)
- self.m_Text1:SetPos(padding, 12 * scale)
- local detailX = self.HasTimer and 132 * scale or padding
- self.m_Text2:SetSize(width - detailX - padding, 20 * scale)
- self.m_Text2:SetPos(detailX, 40 * scale)
- self.m_Text3:SetSize(width - detailX - padding, 20 * scale)
- self.m_Text3:SetPos(detailX, 62 * scale)
- self.FaceY = (compact and 66 or 86) * scale
+ local textX = 76 * scale
+ self.m_Text1:SetSize(width - textX - padding, 24 * scale)
+ self.m_Text1:SetPos(textX, 12 * scale)
+ self.m_Text2:SetSize(math.max(0, width - textX - padding - (self.HasTimer and 96 * scale or 0)), 22 * scale)
+ self.m_Text2:SetPos(textX, self:GetTall() * 0.5 - 11 * scale)
+ self.m_Text3:SetSize(width - textX - padding, 22 * scale)
+ self.m_Text3:SetPos(textX, self:GetTall() - 36 * scale)
+ self.FaceY = self:GetTall() - 56 * scale
  self.RosterWidth = nil
  for _, label in ipairs({self.m_Text1, self.m_Text2, self.m_Text3}) do
   label.FittedWidth = nil
@@ -136,7 +139,7 @@ function PANEL:RefreshText()
    color = hostile
   elseif pl:Team() == TEAM_HUMAN then
    score = translate.Format("points_x", pl:GetPoints())
-   color = accent
+   color = hostile
   end
  end
  local hasTimer, hasScore = timeleft ~= nil, score ~= nil
@@ -145,16 +148,18 @@ function PANEL:RefreshText()
   self:InvalidateLayout(true)
  end
  local scale, width = self.Scale or style.Scale(), self:GetWide()
+  if self.TimerText and (self.TimerFontText ~= self.TimerText or self.TimerFontScale ~= scale) then
+   self.TimerFontText, self.TimerFontScale = self.TimerText, scale
+   self.TimerFont = "ZSHUDNumber"
+   surface.SetFont(self.TimerFont)
+   if surface.GetTextSize(self.TimerText) > 92 * scale then self.TimerFont = "ZSHUDTitle" end
+  end
  local revision = translate.GetRevision()
  if self.RosterWidth ~= width or self.RosterRevision ~= revision or self.PreviousHumans ~= self.HumanCount or self.PreviousZombies ~= self.ZombieCount then
   self.RosterWidth, self.RosterRevision = width, revision
   self.PreviousHumans, self.PreviousZombies = self.HumanCount, self.ZombieCount
-  local tileWidth = (width - 40 * scale) * 0.5
-  surface.SetFont("ZSHUDTitle")
-  local humanWidth = surface.GetTextSize(self.HumanCount or 0)
-  local zombieWidth = surface.GetTextSize(self.ZombieCount or 0)
-  self.HumanTitle = style.Fit(translate.Get("team_humans"), "ZSHUDSmall", math.max(0, tileWidth - 56 * scale - humanWidth))
-  self.ZombieTitle = style.Fit(translate.Get("team_zombie"), "ZSHUDSmall", math.max(0, tileWidth - 56 * scale - zombieWidth))
+  self.HumanTitle = translate.Get("team_humans")
+  self.ZombieTitle = translate.Get("team_zombie")
  end
  Caption(self.m_Text2, translate.Get(timerKey), muted, timeleft ~= nil and (wave <= 0 and timeleft < 10 or wave > 0 and timeleft <= 10))
  Caption(self.m_Text3, score, color)
@@ -170,21 +175,22 @@ end
 
 function PANEL:Paint(width, height)
  local scale = self.Scale or style.Scale()
- local inset, gap = 16 * scale, 8 * scale
- style.Card(0, 0, width, height, accent, true)
+ surface.SetDrawColor(0, 0, 0, 180)
+ surface.DrawRect(0, 0, width * 0.4, height)
+ surface.SetTexture(gradientLeft)
+ surface.DrawTexturedRect(width * 0.4, 0, width * 0.6, height)
+ surface.SetDrawColor(0, 0, 0, 250)
+ surface.DrawTexturedRect(0, height - 1, width, 1)
  if self.TimerText then
-  draw.SimpleText(self.TimerText, "ZSHUDNumber", inset - scale, 58 * scale, self.TimerColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+  draw.SimpleText(self.TimerText, self.TimerFont or "ZSHUDNumber", width - 12 * scale, height * 0.5, self.TimerColor, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
  end
- local tileWidth, y = (width - inset * 2 - gap) * 0.5, self.FaceY or 86 * scale
  for index = 1, 2 do
-  local x = inset + (index - 1) * (tileWidth + gap)
-  local color = index == 1 and accent or hostile
-  draw.RoundedBox(5 * scale, x, y, tileWidth, 32 * scale, style.GlassSurface)
+  local y = index == 1 and 8 * scale or self.FaceY or height - 56 * scale
+  local color = index == 1 and humanCountColor or zombieCountColor
   surface.SetDrawColor(color_white)
   surface.SetMaterial(index == 1 and humanFace or zombieFace)
-  surface.DrawTexturedRect(x + 4 * scale, y + 2 * scale, 28 * scale, 28 * scale)
-  draw.SimpleText((index == 1 and self.HumanTitle or self.ZombieTitle) or "", "ZSHUDSmall", x + 40 * scale, y + 16 * scale, muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-  draw.SimpleText((index == 1 and self.HumanCount or self.ZombieCount) or 0, "ZSHUDTitle", x + tileWidth - 10 * scale, y + 16 * scale, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
+  surface.DrawTexturedRect(8 * scale, y, 48 * scale, 48 * scale)
+  draw.SimpleText((index == 1 and self.HumanCount or self.ZombieCount) or 0, "ZSHUDTitle", 61 * scale, y + 45 * scale, color, TEXT_ALIGN_RIGHT, TEXT_ALIGN_CENTER)
  end
  return true
 end

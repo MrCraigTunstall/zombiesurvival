@@ -12,6 +12,8 @@ pwsh -File tools/workshop/package.ps1 `
 
 Those IDs are the existing project items; verify their ownership before uploading. `-OutputRoot` can select another fresh directory under this repository's `dist`. `-StageOnly` stops before invoking GMad. The installed GMad path and addon titles can be supplied explicitly.
 
+Use `-Package gamemode` for a Lua-only update to reuse the existing content release without staging or rebuilding a duplicate content archive. The builder still checks the complete pinned source inventory.
+
 The gamemode archive contains its Lua, descriptor, icons, backgrounds and Mako navigation data under `data_static/zombiesurvival/navmeshes`. The content archive contains the runtime materials, models, sound and fonts. GMad's unsupported software/console VTX companions are listed as exclusions and remain in source.
 
 The supplied Workshop IDs produce two explicit release configuration variants: the packaged descriptor identifies the gamemode item, and the packaged resource configuration defaults or falls back to the content item. A server can still set `zs_content_workshop` to `0` to disable that registration. The source files retain their configurable blank defaults. Every variant has its source hash, release hash and exact diff in `manifest.json`.

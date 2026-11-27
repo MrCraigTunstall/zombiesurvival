@@ -1,6 +1,5 @@
 local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
 local PANEL = {}
-local colors = GM.ShopColors
 
 function PANEL:Init()
 	if GAMEMODE.RefreshMenuScale then GAMEMODE:RefreshMenuScale() end
@@ -41,7 +40,13 @@ function PANEL:PerformLayout()
 	local text = self:GetText()
 	if self.ShopTooltipLayoutText == text and self.ShopTooltipScreenWidth == width and self.ShopTooltipScreenHeight == height then return end
 	self.ShopTooltipLayoutText, self.ShopTooltipScreenWidth, self.ShopTooltipScreenHeight = text, width, height
-	local wide = math.min(U(420), width - U(24))
+	surface.SetFont("ZSMenuScaledBody")
+	local textWidth = 0
+	for line in string.gmatch(text .. "\n", "([^\n]*)\n") do
+		local lineWidth = surface.GetTextSize(line)
+		textWidth = math.max(textWidth, lineWidth)
+	end
+	local wide = math.min(U(420), width - U(24), math.max(U(48), math.ceil(textWidth) + U(24)))
 	self.Body:SetWide(wide - U(24))
 	self.Body:SetPos(U(12), U(10))
 	self.Body:InvalidateLayout(true)
@@ -102,8 +107,7 @@ end
 
 function PANEL:Paint(wide, tall)
 	if not self:PositionTooltip() then return end
-	draw.RoundedBox(U(6), 0, 0, wide, tall, colors.accent)
-	draw.RoundedBox(U(5), 1, 1, wide - 2, tall - 2, colors.header)
+	ZSHUDStyle.Card(0, 0, wide, tall, nil, false)
 end
 
 vgui.Register("ZSShopTooltip", PANEL, "DTooltip")

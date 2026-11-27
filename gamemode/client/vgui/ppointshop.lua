@@ -207,10 +207,11 @@ end
 
 local function CreatePointRow(frame)
 	local row = vgui.Create("DPanel", frame)
-	row:SetTall(U(52)) row:SetTooltipPanelOverride("ZSShopTooltip")
+	row:SetTall(U(64)) row:SetTooltipPanelOverride("ZSShopTooltip")
 	row.Paint, row.Think, row.m_ShopFrame = GAMEMODE.PaintShopItem, ItemPanelThink, frame
 	row.m_NameLabel = EasyLabel(row, "", "ZSMenuScaledBody", COLOR_WHITE)
-	row.m_NameLabel:SetPos(U(42), U(16))
+	row.m_NameLabel:SetPos(U(48), U(8))
+	row.m_DescriptionLabel = EasyLabel(row, "", "ZSMenuScaledSmall", GAMEMODE.ShopColors.muted)
 	row.m_PriceLabel = EasyLabel(row, "", "ZSMenuScaledSmall", COLOR_GRAY)
 	row.m_SalePriceLabel = EasyLabel(row, "", "ZSMenuScaledSmall", COLOR_YELLOW)
 	row.m_PriceStrikethroughLabel = EasyLabel(row, "", "ZSMenuScaledSmall", COLOR_YELLOW)
@@ -227,9 +228,11 @@ local function CreatePointRow(frame)
 		self.m_SalePriceLabel:SetPos(width - U(24) - price:GetWide() - self.m_SalePriceLabel:GetWide(), U(4))
 		local x = width - U(36)
 		for _, button in ipairs({self.m_SellButton, self.m_BuyButton, self.m_AmmoButton}) do
-			if button:IsVisible() then button:SetPos(x, U(32)) x = x - U(20) end
+			if button:IsVisible() then button:SetPos(x, U(42)) x = x - U(20) end
 		end
 		self.m_NameLabel:SetWide(math.max(0, x - U(46))) self.m_NameLabel:SetTall(U(22))
+		self.m_DescriptionLabel:SetPos(U(48), U(30))
+		self.m_DescriptionLabel:SetSize(math.max(0, width - U(144)), U(22))
 	end
 	return row
 end
@@ -241,6 +244,7 @@ local function BindPointRow(row, entry, list)
 	row.m_LastPriceRevision, row.m_LastAbleToBuy, row.m_LastPrice = nil, nil, nil
 	row.m_BuyButton:SetEnabled(false)
 	row.m_NameLabel:SetText(item.Name or "")
+	row.m_DescriptionLabel:SetText((item.Description or ""):gsub("%s+", " "))
 	row:SetTooltip(item.Description or "")
 	row.m_PriceLabel:SetText(translate.Format("ars_pts", tostring(item.Worth))) row.m_PriceLabel:SizeToContents()
 	row.m_PriceStrikethroughLabel:SetText(string.rep("-", #tostring(item.Worth))) row.m_PriceStrikethroughLabel:SizeToContents()
@@ -297,7 +301,7 @@ local function RebuildPointRows(frame)
 	end
 	if frame.Previous:IsEnabled()~=(frame.Page>1)then frame.Previous:SetEnabled(frame.Page>1)end
  if frame.NextPage:IsEnabled()~=(frame.Page<pages)then frame.NextPage:SetEnabled(frame.Page<pages)end
-	frame.PageLabel:SetText(frame.Page .. " / " .. pages .. " / " .. #matches)
+	frame.PageLabel:SetText(frame.Page .. " / " .. pages)
 	frame.Empty:SetParent(list) frame.Empty:SetPos(U(16), U(16)) frame.Empty:MoveToFront()
 	if frame.Empty:IsVisible()~=(#matches==0)then frame.Empty:SetVisible(#matches==0)end
 	if IsValid(list.VBar) then list.VBar:SetScroll(0) end
@@ -375,17 +379,12 @@ function GM:OpenPointsShop()
 		old:Remove()
 	end
 
-	local wid, hei = math.min(ScrW() - U(32), U(900)), ScrH() * 0.82
+	local wid, hei = math.min(ScrW() - U(32), U(900)), math.min(ScrH() * 0.82, U(650))
 	
 	local frame = vgui.Create("DFrame")
 	frame:SetSize(wid, hei)
  self:StyleShopFrame(frame)
- local colors,background=self.ShopColors,Color(15,20,26)
- frame.Paint=function(_,width,height)
-  draw.RoundedBox(U(8),0,0,width,height,background)
-  draw.RoundedBox(U(8),0,0,width,U(72),colors.header)
-  surface.SetDrawColor(colors.accent);surface.DrawRect(U(16),U(70),width-U(32),2)
- end
+ local colors=self.ShopColors
 	frame:Center()
 	frame:SetDeleteOnClose(false)
 	frame:SetTitle(" ")
@@ -484,7 +483,7 @@ function GM:OpenPointsShop()
 	self:ScaleMenuSheet(propertysheet)
 	propertysheet:SetSize(wid - U(8), boty - topy - topspace:GetTall() - U(70))
 	propertysheet:SetPos(U(4), topy + topspace:GetTall() + U(38)) propertysheet:SetFadeTime(0)
-	propertysheet.Paint = function(self, w, h) draw.RoundedBox(U(5),0,0,w,h,background) end
+	propertysheet.Paint = function(self, w, h) ZSHUDStyle.Inset(0, 0, w, h) end
 	frame.m_CategorySheet = propertysheet
 	frame.Empty = EasyLabel(propertysheet, translate.Get("points_empty"), "ZSMenuScaledBody", COLOR_GRAY)
 	frame.Empty:SetPos(U(16), U(40))

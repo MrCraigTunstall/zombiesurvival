@@ -1,5 +1,4 @@
 local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
-local background = Color(15, 20, 26)
 if GM then
 	if IsValid(GM.m_ScoreBoard) then GM.m_ScoreBoard:Remove() end
 	GM.m_ScoreBoard = nil
@@ -176,10 +175,16 @@ end
 
 function PANEL:Paint(width, height)
 	local colors = GAMEMODE.ShopColors
-	draw.RoundedBox(U(8), 0, 0, width, height, background)
-	draw.RoundedBox(U(8), 0, 0, width, U(72), colors.header)
-	surface.SetDrawColor(colors.accent)
-	surface.DrawRect(U(20), U(70), width - U(40), 2)
+	GAMEMODE.PaintShopFrame(self, width, height)
+	if self.Compact then
+		ZSHUDStyle.Inset(U(12), U(120), width - U(24), height - U(152))
+	else
+		local column = (width - U(48)) / 2
+		ZSHUDStyle.Inset(U(12), U(120), column + U(8), height - U(152))
+		ZSHUDStyle.Inset(width / 2 + U(4), U(120), column + U(8), height - U(152))
+		surface.SetDrawColor(colors.border)
+		surface.DrawRect(width / 2, U(96), math.max(1, U(1)), height - U(136))
+	end
 end
 
 function PANEL:GetPlayerPanel(pl)
@@ -344,11 +349,11 @@ end
 
 function PANEL:Paint(width, height)
 	local colors = GAMEMODE.ShopColors
-	draw.RoundedBox(U(5), 0, 0, width, height, self.Hovered and colors.hover or colors.row)
+	GAMEMODE.PaintShopItem(self, width, height)
 	local pl = self:GetPlayer()
 	if pl:IsValid() then
 		surface.SetDrawColor(team.GetColor(pl:Team()))
-		surface.DrawRect(0, U(6), 3, height - U(12))
+		surface.DrawRect(0, U(6), U(3), height - U(12))
 		if pl == MySelf or self.m_Flash then
 			surface.SetDrawColor(colors.accent)
 			surface.DrawOutlinedRect(0, 0, width, height)

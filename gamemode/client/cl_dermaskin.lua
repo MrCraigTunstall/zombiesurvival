@@ -8,14 +8,15 @@ SKIN.PrintName = "Zombie Survival Derma Skin"
 SKIN.Author = "William \"JetBoom\" Moodhe"
 SKIN.DermaVersion = 1
 
-SKIN.bg_color = Color(50, 50, 50, 255)
-SKIN.bg_color_sleep = Color(40, 40, 40, 255)
-SKIN.bg_color_dark = Color(30, 30, 30, 255)
-SKIN.bg_color_bright = Color(80, 80, 80, 255)
+local style = ZSHUDStyle
+SKIN.bg_color = style.Surface
+SKIN.bg_color_sleep = style.Background
+SKIN.bg_color_dark = style.Track
+SKIN.bg_color_bright = style.Border
 
 SKIN.Colors = {}
 SKIN.Colors.Panel = {}
-SKIN.Colors.Panel.Normal = Color(50, 50, 50, 120)
+SKIN.Colors.Panel.Normal = style.GlassSurface
 
 function SKIN:PaintPanel(panel, w, h)
 	if not panel.m_bBackground then return end
@@ -26,20 +27,20 @@ end
 
 --SKIN.tooltip = Color(190, 190, 190, 230)
 
-local color_frame_background = Color(0, 0, 0, 220)
+local color_frame_background = style.Background
 SKIN.color_frame_background = color_frame_background
-SKIN.color_frame_border = Color(0, 80, 0, 255)
+SKIN.color_frame_border = style.Border
 
-SKIN.colTextEntryText = Color(10, 10, 10)
-SKIN.colTextEntryTextHighlight = Color(30, 255, 0)
-SKIN.colTextEntryTextBorder = Color(70, 90, 70, 255)
+SKIN.colTextEntryText = style.Text
+SKIN.colTextEntryTextHighlight = style.Accent
+SKIN.colTextEntryTextBorder = style.Border
 
-SKIN.colPropertySheet = Color(30, 30, 30, 255)
+SKIN.colPropertySheet = style.Surface
 SKIN.colTab = SKIN.colPropertySheet
-SKIN.colTabInactive = Color(25, 25, 25, 155)
-SKIN.colTabShadow = Color(20, 30, 20, 255)
-SKIN.colTabText	= Color(240, 255, 240, 255)
-SKIN.colTabTextInactive	= Color(240, 255, 240, 120)
+SKIN.colTabInactive = style.Background
+SKIN.colTabShadow = style.Shadow
+SKIN.colTabText	= style.Text
+SKIN.colTabTextInactive	= style.Muted
 
 --[[SKIN.colTextEntryBG	= Color( 240, 240, 240, 255 )
 SKIN.colTextEntryBorder	= Color( 20, 20, 20, 255 )
@@ -52,7 +53,7 @@ function SKIN:PaintPropertySheet(panel, w, h)
 	local Offset = 0
 	if ActiveTab then Offset = ActiveTab:GetTall() - 8 end
 
-	draw.RoundedBox(8, 0, 0, w, h, self.colTab)
+	style.Inset(0, 0, w, h)
 end
 
 function SKIN:PaintTab(panel, w, h)
@@ -60,11 +61,11 @@ function SKIN:PaintTab(panel, w, h)
 		return self:PaintActiveTab(panel, w, h)
 	end
 
-	draw.RoundedBox(8, 0, 0, w, h, self.colTabInactive)
+	style.Button(0, 0, w, h, panel.Hovered, false, false)
 end
 
 function SKIN:PaintActiveTab(panel, w, h)
-	draw.RoundedBox(8, 0, 0, w, h, self.colTab)
+	style.Button(0, 0, w, h, panel.Hovered, true, false)
 end
 
 --[[SKIN.color_textentry_background = Color(40, 40, 40, 255)
@@ -96,8 +97,23 @@ function PaintGenericFrame(panel, x, y, wid, hei, edgesize)
 end
 
 function SKIN:PaintFrame(panel, w, h)
-	surface.SetDrawColor(panel.ColorOverride or color_frame_background)
-	PaintGenericFrame(panel, 0, 0, w, h)
+	style.Card(0, 0, w, h, style.Accent, false, panel.ColorOverride)
+end
+
+function SKIN:PaintTextEntry(panel, width, height)
+	if panel.m_bBackground then
+		style.Inset(0, 0, width, height, panel:HasFocus() and style.Accent)
+	end
+	local placeholder = panel.GetPlaceholderText and panel:GetPlaceholderText()
+	if placeholder and placeholder:Trim() ~= "" and panel.GetPlaceholderColor and panel:GetPlaceholderColor()
+	and (not panel:GetText() or panel:GetText() == "") then
+		local previous = panel:GetText()
+		panel:SetText(language.GetPhrase(placeholder:gsub("^#", "")))
+		panel:DrawTextEntryText(panel:GetPlaceholderColor(), panel:GetHighlightColor(), panel:GetCursorColor())
+		panel:SetText(previous)
+		return
+	end
+	panel:DrawTextEntryText(panel:IsEnabled() and panel:GetTextColor() or style.Muted, panel:GetHighlightColor(), panel:GetCursorColor())
 end
 
 --[[function SKIN:DrawBorder(x, y, w, h, border)
@@ -209,25 +225,7 @@ SKIN.Colours.TooltipText	= GWEN.TextureColor( 4 + 8 * 26, 500 );
 
 function SKIN:PaintButton(panel, w, h)
 	if not panel.m_bBackground then return end
-
-	local col
-
-	if panel:GetDisabled() then
-		col = Color(5, 5, 5, 90)
-	elseif panel.Depressed or panel:IsSelected() or panel:GetToggle() then
-		col = Color(60, 70, 100, 160)
-	elseif panel.Hovered then
-		col = Color(45, 45, 80, 160)
-	else
-		col = Color(32, 32, 35, 160)
-	end
-
-	local edgesize = math.min(math.ceil(w * 0.2), 24)
-	surface.SetDrawColor(col)
-	surface.DrawRect(edgesize, 0, w - edgesize * 2, h)
-	surface.SetTexture(texRightEdge)
-	surface.DrawTexturedRect(w - edgesize, 0, edgesize, h)
-	surface.DrawTexturedRectRotated(math.ceil(edgesize * 0.5), math.ceil(h * 0.5), edgesize, h, 180)
+	style.Button(0, 0, w, h, panel.Hovered, panel.Depressed or panel:IsSelected() or panel:GetToggle(), panel:GetDisabled())
 end
 
 derma.DefineSkin("zombiesurvival", "The default Derma skin for Zombie Survival", SKIN, "Default")

@@ -259,7 +259,7 @@ local function SaveCurrentCart(name)
 end
 
 local function SaveDoClick(self)
-	Derma_StringRequest(translate.Get("worth_savecart").."", translate.Get("worth_entername").."", translate.Get("worth_name").."", 
+	Derma_StringRequest(translate.Get("worth_savecart").."", translate.Get("worth_entername").."", translate.Get("worth_name").."",
 	function(strTextOut) SaveCurrentCart(strTextOut) end,
 	function(strTextOut) end,
 	translate.Get("worth_ok").."", translate.Get("worth_cancel").."")
@@ -407,12 +407,7 @@ function MakepWorth()
 		if pWorth == self then pWorth, WorthCart, WorthButtons = nil, nil, {} end
 	end
 	frame:SetSize(wid, hei) GAMEMODE:StyleShopFrame(frame)
-	local colors, background = GAMEMODE.ShopColors, Color(15, 20, 26)
-	frame.Paint = function(_, width, height)
-		draw.RoundedBox(U(8), 0, 0, width, height, background)
-		draw.RoundedBox(U(8), 0, 0, width, U(72), colors.header)
-		surface.SetDrawColor(colors.accent) surface.DrawRect(U(16), U(70), width - U(32), 2)
-	end
+	local colors = GAMEMODE.ShopColors
 	frame:SetDeleteOnClose(false) frame:SetTitle(" ") frame:SetDraggable(true)
 	GAMEMODE:CreateScaledMenuCloseButton(frame, translate.Get("worth_close_hint"))
 	if IsValid(frame.btnMinim) then frame.btnMinim:SetVisible(false) end
@@ -518,12 +513,13 @@ local PANEL = {}
 function PANEL:Init()
 	self:SetText("")
 	self:SetTooltipPanelOverride("ZSShopTooltip")
-	
+
 	self:DockPadding(U(4), U(4), U(4), U(4))
-	self:SetTall(U(56))
+	self:SetTall(U(64))
 
 	local mdlframe = vgui.Create("DEXRoundedPanel", self)
 	self.ModelFrame = mdlframe
+	mdlframe.Paint = function(_, width, height) ZSHUDStyle.Inset(0, 0, width, height) end
 	mdlframe:SetWide(self:GetTall())
 	mdlframe:DockPadding(U(4), U(4), U(4), U(4))
 
@@ -536,7 +532,8 @@ function PANEL:Init()
 	self.NameLabel = EasyLabel(self, "", "ZSMenuScaledBody")
 	self.NameLabel:SetTextColor(COLOR_WHITE)
 	self.NameLabel:SetContentAlignment(4)
-	
+	self.DescriptionLabel = EasyLabel(self, "", "ZSMenuScaledSmall", GAMEMODE.ShopColors.muted)
+
 
 	self.PriceLabel = EasyLabel(self, "", "ZSMenuScaledSmall")
 	self.PriceLabel:SetWide(U(80))
@@ -559,7 +556,10 @@ function PANEL:PerformLayout(width, height)
 	self.ItemCounter:SetPos(math.max(padding, width - padding - priceWidth - gap - counterWidth), (height - self.ItemCounter:GetTall()) * 0.5)
 	local left = padding + edge + gap
 	self.NameLabel:SetPos(left, padding)
-	self.NameLabel:SetSize(math.max(0, width - left - padding - priceWidth - gap - counterWidth - gap), edge)
+	local textWidth = math.max(0, width - left - padding - priceWidth - gap - counterWidth - gap)
+	self.NameLabel:SetSize(textWidth, U(24))
+	self.DescriptionLabel:SetPos(left, padding + U(28))
+	self.DescriptionLabel:SetSize(textWidth, math.max(0, edge - U(28)))
 end
 
 function PANEL:SetWorthID(id)
@@ -571,6 +571,7 @@ function PANEL:SetWorthID(id)
 		self.ItemCounter:SetVisible(false)
 		self.ModelPanel:SetVisible(false)
 		self.NameLabel:SetText("")
+		self.DescriptionLabel:SetText("")
 		return
 	end
 
@@ -606,6 +607,7 @@ function PANEL:SetWorthID(id)
 	self:RefreshAvailability()
 
 	self.NameLabel:SetText(tab.Name or "")
+	self.DescriptionLabel:SetText((tab.Description or ""):gsub("%s+", " "))
 end
 
 function PANEL:RefreshAvailability()

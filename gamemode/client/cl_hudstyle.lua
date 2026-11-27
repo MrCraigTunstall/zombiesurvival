@@ -1,18 +1,35 @@
 ZSHUDStyle = {}
 local style = ZSHUDStyle
-style.Background = Color(13, 20, 27, 240)
-style.Surface = Color(27, 38, 47, 245)
-style.Glass = Color(13, 20, 27, 112)
-style.GlassSurface = Color(27, 38, 47, 68)
-style.GlassBorder = Color(158, 180, 190, 45)
-style.Border = Color(57, 75, 85, 180)
-style.Text = Color(240, 246, 247)
-style.Muted = Color(215, 225, 232)
-style.Accent = Color(107, 229, 177)
-style.Danger = Color(255, 112, 120)
-style.Warning = Color(245, 194, 112)
-style.Track = Color(48, 64, 72)
-style.Shadow = Color(0, 0, 0, 65)
+style.Background = Color(0, 0, 0, 215)
+style.Surface = Color(45, 45, 45, 160)
+style.Glass = Color(0, 0, 0, 180)
+style.GlassSurface = Color(0, 0, 0, 110)
+style.GlassBorder = Color(135, 135, 135, 65)
+style.Border = Color(90, 90, 90, 165)
+style.Text = Color(235, 235, 235)
+style.Muted = Color(175, 175, 175)
+style.Accent = Color(200, 60, 60)
+style.Danger = Color(220, 50, 50)
+style.Warning = Color(220, 190, 70)
+style.Track = Color(0, 0, 0, 210)
+style.Shadow = Color(0, 0, 0, 90)
+
+local gradient = Material("gui/gradient_down", "smooth")
+local fade = Material("gui/gradient", "smooth")
+local highlight = Color(255, 255, 255, 10)
+local edgeHighlight = Color(150, 150, 150, 55)
+local edgeShadow = Color(0, 0, 0, 160)
+local insetHighlight = Color(255, 255, 255, 5)
+local buttonHover = Color(231, 76, 60, 235)
+local buttonSelected = Color(105, 25, 25, 210)
+local buttonDisabled = Color(18, 18, 18, 165)
+local buttonNormal = Color(0, 0, 0, 195)
+
+local function Gradient(x, y, width, height, color)
+ surface.SetMaterial(gradient)
+ surface.SetDrawColor(color)
+ surface.DrawTexturedRect(x, y, width, height)
+end
 
 function style.Scale()
  return math.Clamp(ScrH() / 900, 0.9, 2.4)
@@ -20,8 +37,9 @@ end
 
 function style.RebuildFonts()
  local scale = style.Scale()
- for name, spec in pairs({Small = {13, 500}, Label = {14, 600}, Title = {17, 700}, Number = {30, 700}, Health = {44, 700}}) do
-  surface.CreateFont("ZSHUD" .. name, {font = "Roboto", size = math.floor(spec[1] * scale + 0.5), weight = spec[2], antialias = true, extended = true, shadow = true})
+ for name, spec in pairs({Small = {13, 500}, Label = {14, 600}, Title = {17, 800}, Number = {30, 800}, Health = {44, 800}}) do
+  local family = (name == "Number" or name == "Health") and "Typenoksidi_vrs" or name == "Title" and "hidden_vrs" or "Roboto"
+  surface.CreateFont("ZSHUD" .. name, {font = family, size = math.floor(spec[1] * scale + 0.5), weight = spec[2], antialias = true, extended = true, shadow = true})
  end
 end
 
@@ -37,22 +55,63 @@ function style.Fit(text, font, width)
  return clipped .. "…"
 end
 
-function style.Card(x, y, width, height, accent, glass)
- local scale = style.Scale()
- local radius = 9 * scale
+function style.Card(x, y, width, height, accent, glass, background)
+ if width <= 2 or height <= 2 then return end
  if glass then
-  draw.RoundedBox(radius, x, y, width, height, style.Glass)
-  surface.SetDrawColor(style.GlassBorder)
-  surface.DrawRect(x + radius, y, width - radius * 2, 1)
-  surface.DrawRect(x + radius, y + height - 1, width - radius * 2, 1)
- else
- draw.RoundedBox(radius, x, y + 2, width, height, style.Shadow)
- draw.RoundedBox(radius, x, y, width, height, style.Border)
- draw.RoundedBox(radius - 1, x + 1, y + 1, width - 2, height - 2, style.Background)
+  surface.SetDrawColor(background or style.Glass)
+  surface.DrawRect(x, y, width * 0.4, height)
+  surface.SetMaterial(fade)
+  surface.DrawTexturedRect(x + width * 0.4, y, width * 0.6, height)
+  surface.SetDrawColor(edgeShadow)
+  surface.DrawTexturedRect(x, y + height - 1, width, 1)
+  return
  end
+ surface.SetDrawColor(style.Shadow)
+ surface.DrawRect(x + 2, y + 2, width - 2, height - 2)
+ surface.SetDrawColor(style.Border)
+ surface.DrawRect(x, y, width, height)
+ surface.SetDrawColor(background or style.Background)
+ surface.DrawRect(x + 1, y + 1, width - 2, height - 2)
+ Gradient(x + 1, y + 1, width - 2, math.min(height - 2, 90 * style.Scale()), highlight)
+ surface.SetDrawColor(edgeHighlight)
+ surface.DrawRect(x + 1, y + 1, width - 2, 1)
+ surface.SetDrawColor(edgeShadow)
+ surface.DrawRect(x + 1, y + height - 2, width - 2, 1)
+ if accent then
+  local scale = style.Scale()
+  surface.SetDrawColor(accent)
+  surface.DrawRect(x, y, math.max(2, 2 * scale), math.min(height, 22 * scale))
+  surface.DrawRect(x, y, math.min(width, 38 * scale), math.max(1, scale))
+ end
+end
+
+function style.Inset(x, y, width, height, accent)
+ if width <= 2 or height <= 2 then return end
+ surface.SetDrawColor(edgeShadow)
+ surface.DrawRect(x, y, width, height)
+ surface.SetDrawColor(style.GlassSurface)
+ surface.DrawRect(x + 1, y + 1, width - 2, height - 2)
+ Gradient(x + 1, y + 1, width - 2, height - 2, insetHighlight)
+ surface.SetDrawColor(style.GlassBorder)
+ surface.DrawRect(x, y + height - 1, width, 1)
  if accent then
   surface.SetDrawColor(accent)
-  surface.DrawRect(x + 16 * scale, y, math.min(34 * scale, math.max(0, width - 32 * scale)), math.max(1, 2 * scale))
+  surface.DrawRect(x, y + 1, math.max(1, style.Scale()), height - 2)
+ end
+end
+
+function style.Button(x, y, width, height, hovered, selected, disabled)
+ if width <= 2 or height <= 2 then return end
+ surface.SetDrawColor(selected and style.Accent or hovered and style.Border or style.GlassBorder)
+ surface.DrawRect(x, y, width, height)
+ surface.SetDrawColor(disabled and buttonDisabled or hovered and buttonHover or selected and buttonSelected or buttonNormal)
+ surface.DrawRect(x + 1, y + 1, width - 2, height - 2)
+ Gradient(x + 1, y + 1, width - 2, height - 2, disabled and insetHighlight or highlight)
+ surface.SetDrawColor(edgeShadow)
+ surface.DrawRect(x + 1, y + height - 2, width - 2, 1)
+ if selected then
+  surface.SetDrawColor(style.Accent)
+  surface.DrawRect(x + 1, y + 1, math.max(2, style.Scale() * 2), height - 2)
  end
 end
 

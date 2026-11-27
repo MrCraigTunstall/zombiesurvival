@@ -9,10 +9,12 @@ param(
     [ValidatePattern('^$|^[1-9][0-9]{0,19}$')][string]$GamemodeWorkshopId = '',
     [ValidatePattern('^$|^[1-9][0-9]{0,19}$')][string]$ContentWorkshopId = '',
     [switch]$DataStaticNavigation,
+    [ValidateSet('all','gamemode')][string]$Package = 'all',
     [switch]$StageOnly
 )
 
 $ErrorActionPreference = 'Stop'
+$packages = if ($Package -eq 'gamemode') { @('gamemode') } else { @('gamemode','content') }
 Set-StrictMode -Version Latest
 if ($PSVersionTable.PSVersion -lt [version]'7.2') { throw 'Use PowerShell 7.2 or newer.' }
 $RepositoryRoot = [IO.Path]::GetFullPath($RepositoryRoot).TrimEnd('\', '/')
@@ -85,7 +87,7 @@ $utf8 = [Text.UTF8Encoding]::new($false)
 $records = [Collections.Generic.List[object]]::new()
 $variants = [Collections.Generic.List[object]]::new()
 foreach ($entry in $inputs) {
-    if ($entry.Excluded) { continue }
+    if ($entry.Excluded -or $entry.Package -notin $packages) { continue }
     $source = Join-Path $RepositoryRoot $entry.Source
     $data = [IO.File]::ReadAllBytes($source)
     if ([Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($data)).ToLowerInvariant() -cne $entry.SHA256) { throw 'Source changed during staging.' }
@@ -122,7 +124,7 @@ foreach ($entry in $inputs) {
         $variants.Add([pscustomobject]@{Source=$entry.Source;SourceSHA256=$entry.SHA256;ReleaseSHA256=$sha;Diff=($diff -join "`n")})
     }
 }
-foreach ($package in @('gamemode','content')) {
+foreach ($package in $packages) {
     $tags = @('fun')
     if ($package -ceq 'gamemode') { $tags = @('fun','realism') }
     $metadata = [ordered]@{title=$(if ($package -ceq 'gamemode') {$GamemodeTitle} else {$ContentTitle});type=$(if ($package -ceq 'gamemode') {'gamemode'} else {'servercontent'});tags=$tags;ignore=@()}
@@ -131,6 +133,7 @@ foreach ($package in @('gamemode','content')) {
 $manifest = [ordered]@{
     Kind='zombiesurvival-workshop-runtime-packages';SourceCommit=$ExpectedCommit;CreatedUTC=[DateTimeOffset]::UtcNow.ToString('o');SourceFiles=$inputs.Count;SourceBytes=$sourceTotal
     GamemodeWorkshopId=$GamemodeWorkshopId;ContentWorkshopId=$ContentWorkshopId;DataStaticNavigation=$DataStaticNavigation.IsPresent
+    SelectedPackages=@($packages)
     Included=$records.ToArray();ExcludedContent=@($inputs | Where-Object Excluded);ReleaseConfigurationVariants=$variants.ToArray();DevelopmentFilesIncluded=$false;WorkshopPublished=$false;Archives=@();Complete=$false
 }
 $manifestPath = Join-Path $OutputRoot 'manifest.json'
@@ -238,7 +241,7 @@ function Readback-Gma([string]$Path, [object[]]$ExpectedFiles, [string]$Expected
 $gmadInfo = Get-Item -LiteralPath $Gmad -Force
 if ($gmadInfo.PSIsContainer -or ($gmadInfo.Attributes -band [IO.FileAttributes]::ReparsePoint) -ne 0) { throw 'GMad must be an installed ordinary executable.' }
 $gmadHash = (Get-FileHash -LiteralPath $Gmad -Algorithm SHA256).Hash.ToLowerInvariant()
-foreach ($package in @('gamemode','content')) {
+foreach ($package in $packages) {
     $folder = Join-Path $OutputRoot $package
     $archive = Join-Path $OutputRoot ('zombiesurvival-' + $package + '.gma')
     $stdout = Join-Path $OutputRoot ('gmad-' + $package + '.stdout.txt')

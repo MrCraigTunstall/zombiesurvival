@@ -1,5 +1,5 @@
 [h1]Zombie Survival Redemption[/h1]
-Survive the waves, build barricades and fight back against the undead in this Garry's Mod gamemode based on JetBoom's Zombie Survival.
+Build a barricade, hold the line and make every round count. Zombie Survival Redemption brings humans and player-controlled undead together in a Garry's Mod gamemode based on JetBoom's Zombie Survival. Fall as a survivor and join the horde.
 
 [b]Install both project items:[/b]
 [list]
@@ -8,15 +8,32 @@ Survive the waves, build barricades and fight back against the undead in this Ga
 [/list]
 Select Zombie Survival from Garry's Mod's gamemode menu. Zombie Survival and Zombie Escape maps are supported; maps are separate downloads. Single-player, listen/P2P hosting and dedicated-server operation are supported.
 
-[h1]November 2026 update[/h1]
+[h1]The familiar ZS interface, refined[/h1]
 [list]
-[*]Redesigned HUD, health and boss displays, shops, scoreboard, F1 and other menus, with resolution scaling and 4K layout work.
+[*]Familiar translucent black panels, smoky headers and red menu highlights.
+[*]A clear green-to-red health bar, large ammunition numbers and stacked survivor and zombie portraits.
+[*]A fully redesigned F1 menu with clear navigation, readable tabbed shops and the familiar two-team scoreboard.
+[*]Sharper text and resolution scaling from compact screens to 4K, with cached layouts and reusable menus.
+[/list]
+The gallery shows the current interface in Garry's Mod. Scenes are staged to show the HUD and menus clearly.
+
+[h1]Play your way[/h1]
+[list]
+[*]Build and repair barricades, nail props and equip yourself between waves.
+[*]Choose your starting loadout with Worth, earn points and purchase equipment during the match.
+[*]Fight as different zombie classes and use the zombie shop to inspect and select upgrades.
+[*]Play wave-based Zombie Survival or follow the map objectives in Zombie Escape.
+[*]Host locally, play single-player or run a dedicated server. Maps are separate downloads.
+[/list]
+
+[h1]November 2026 gameplay update[/h1]
+[list]
 [*]Reworked human and zombie shops, buff descriptions, saved Worth carts and configurable mouse-exit shop closing.
 [*]Player, bot, entity, animation and networking improvements, plus reworked nails, prop phasing and deployable controls.
 [*]Shade, Zombine, progression, traits, returns and Zombie Escape fixes, including Mako round endings.
 [*]A project-authored sigil and completed coverage of the current 1,418 English entries across all ten supported languages.
 [/list]
-Performance depends on the map, hardware, bots and other addons; there is no universal 128-slot FPS guarantee.
+Performance depends on the map, hardware, player population and installed addons.
 
 [h1]Server owners[/h1]
 Use the gamemode name zombiesurvival. This Workshop build registers the project's content item for client downloads. Set zs_content_workshop to 0 before the map starts to disable that registration, or set it to your own content item's numeric ID. Restart the map after changing resource settings.

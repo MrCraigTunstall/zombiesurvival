@@ -3,17 +3,19 @@ local PANEL = {}
 PANEL.NextRefresh = 0
 PANEL.RefreshTime = 1
 
-local foreground = Color(236, 244, 245)
-local muted = Color(151, 169, 179)
-local background = Color(24, 36, 44, 195)
-local badge = Color(48, 89, 78, 200)
-local emptyBadge = Color(37, 49, 57, 170)
-local hovered = Color(63, 105, 95, 220)
-local buttonColor = Color(37, 54, 61, 190)
+local foreground = Color(220, 220, 220)
+local countColor = Color(0, 0, 0)
+local muted = Color(140, 140, 140)
+local badge = Color(180, 100, 0, 200)
+local emptyBadge = Color(100, 64, 16, 170)
+local hovered = Color(100, 70, 20, 190)
+local background = Color(5, 5, 5, 180)
 
 local function PaintButton(self, width, height)
  local enabled = self:IsEnabled()
- draw.RoundedBox(4 * BetterScreenScale(), 0, 0, width, height, enabled and self:IsHovered() and hovered or buttonColor)
+ if enabled and self:IsHovered() then
+  draw.RoundedBox(4, 0, 0, width, height, hovered)
+ end
  surface.SetDrawColor(enabled and foreground or muted)
  local x, y = width * 0.5, height * 0.5
  local arm = width * 0.18
@@ -43,9 +45,9 @@ end
 
 function PANEL:Init()
 	self.m_LanguageRevision = false
-	self.m_AmmoCountLabel = EasyLabel(self, "0", "ZSHUDFontTinyNS", foreground)
+	self.m_AmmoCountLabel = EasyLabel(self, "0", "ZSHUDFontTinyNS", countColor)
 
-	self.m_AmmoTypeLabel = EasyLabel(self, " ", "ZSAmmoName", foreground)
+	self.m_AmmoTypeLabel = EasyLabel(self, " ", "ZSAmmoName", badge)
 
 	self.m_DropButton = vgui.Create("DImageButton", self)
 	self.m_DropButton.Paint = PaintButton
@@ -61,8 +63,8 @@ end
 
 function PANEL:Paint()
  local tall, scale = self:GetTall(), BetterScreenScale()
- draw.RoundedBox(5 * scale, 0, 0, self:GetWide(), tall, background)
- draw.RoundedBox(4 * scale, 6 * scale, 4 * scale, 44 * scale, tall - 8 * scale, (self.m_LastAmmoCount or 0) > 0 and badge or emptyBadge)
+ draw.RoundedBox(8 * scale, 0, 0, self:GetWide(), tall, background)
+ draw.RoundedBox(8 * scale, 6 * scale, 4 * scale, 44 * scale, tall - 8 * scale, (self.m_LastAmmoCount or 0) > 0 and badge or emptyBadge)
  return true
 end
 

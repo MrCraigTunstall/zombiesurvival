@@ -76,6 +76,16 @@ local colRed = Color(220, 0, 0, 230)
 local colYellow = Color(220, 220, 0, 230)
 local colWhite = Color(220, 220, 220, 230)
 local colAmmo = Color(255, 255, 255, 230)
+local col2DBackground = Color(5, 5, 5, 180)
+local ammoFonts = {"ZSHUDFontBig", "ZSHUDFont", "ZSHUDFontSmall", "ZSHUDFontTinyNS"}
+local function AmmoFont(value, width, first)
+	for index = first, #ammoFonts do
+		local font = ammoFonts[index]
+		surface.SetFont(font)
+		if surface.GetTextSize(value) <= width then return font end
+	end
+	return "ZSHUDFontTinyNS"
+end
 local function GetAmmoColor(clip, maxclip)
 	if clip == 0 then
 		colAmmo.r = 255 colAmmo.g = 0 colAmmo.b = 0
@@ -128,15 +138,19 @@ function SWEP:Draw2DHUD()
 		maxclip = math.ceil(maxclip / self.RequiredClip)
 	end
 
-	draw.RoundedBox(16, x, y, wid, hei, colBG)
-
 	local displayspare = maxclip > 0 and self.Primary.DefaultClip ~= 99999
-	if displayspare then
-		draw.SimpleTextBlurry(spare, spare >= 1000 and "ZSHUDFontSmall" or "ZSHUDFont", x + wid * 0.75, y + hei * 0.5, spare == 0 and colRed or spare <= maxclip and colYellow or colWhite, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	if self.AmmoHUDClip ~= clip or self.AmmoHUDSpare ~= spare or self.AmmoHUDScale ~= screenscale or self.AmmoHUDHasSpare ~= displayspare then
+		self.AmmoHUDClip, self.AmmoHUDSpare, self.AmmoHUDScale, self.AmmoHUDHasSpare = clip, spare, screenscale, displayspare
+		self.AmmoHUDClipFont = AmmoFont(clip, (displayspare and 76 or 152) * screenscale, clip >= 100 and 2 or 1)
+		self.AmmoHUDSpareFont = AmmoFont(spare, 76 * screenscale, spare >= 1000 and 3 or 2)
 	end
-
-	GetAmmoColor(clip, maxclip)
-	draw.SimpleTextBlurry(clip, clip >= 100 and "ZSHUDFont" or "ZSHUDFontBig", x + wid * (displayspare and 0.25 or 0.5), y + hei * 0.5, colAmmo, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	draw.RoundedBox(16 * screenscale, x, y, wid, hei, col2DBackground)
+	if displayspare then
+		draw.SimpleTextBlurry(spare, self.AmmoHUDSpareFont, x + wid * 0.75, y + hei * 0.5, spare == 0 and colRed or spare <= maxclip and colYellow or colWhite, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
+	end
+	local color = colWhite
+	if maxclip > 0 and clip >= 0 then GetAmmoColor(clip, maxclip) color = colAmmo end
+	draw.SimpleTextBlurry(clip, self.AmmoHUDClipFont, x + wid * (displayspare and 0.25 or 0.5), y + hei * 0.5, color, TEXT_ALIGN_CENTER, TEXT_ALIGN_CENTER)
 end
 
 function SWEP:Think()

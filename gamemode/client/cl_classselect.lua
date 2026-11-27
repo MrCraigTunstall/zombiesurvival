@@ -3,7 +3,6 @@ if IsValid(GM.ClassMenu) then GM.ClassMenu:Remove() GM.ClassMenu = nil end
 local colors = GM.ShopColors
 local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
 local lockedColor = Color(235, 166, 99)
-local background = Color(15, 20, 26)
 local classFields = {"Index", "Name", "TranslationName", "Description", "Help", "Health", "Speed", "SWEP", "Icon", "Boss", "SuperBoss"}
 
 local function CaptureClass(entry)
@@ -161,7 +160,7 @@ local function CreateRow(frame, entry)
 		row:SetTall(math.max(U(120), U(106) + row.DescriptionHeight + row.HelpHeight)) row:InvalidateLayout(true)
 	end
 	row.Paint = function(self, width, height)
-		draw.RoundedBox(6, 0, 0, width, height, self.Selected and colors.selected or self:IsHovered() and colors.hover or colors.row)
+		ZSHUDStyle.Button(0, 0, width, height, self:IsHovered(), self.Selected, not self.Allowed)
 		if entry.icon then
 			surface.SetDrawColor(self.Allowed and color_white or colors.muted) surface.SetMaterial(entry.icon)
 			surface.DrawTexturedRect(U(12), U(14), U(60), U(60))
@@ -231,10 +230,7 @@ function GM:OpenClassSelect(bossmode)
 		frame.NextCatalogueCheck = RealTime() + 1
 		frame:SetTitle("") frame:ShowCloseButton(false) frame:SetDeleteOnClose(false) frame:SetDraggable(false)
 		self:StyleShopFrame(frame)
-		frame.Paint = function(_, width, height)
-			draw.RoundedBox(8, 0, 0, width, height, background)
-			surface.SetDrawColor(colors.accent) surface.DrawRect(0, U(72), width, U(2))
-		end
+		frame.Paint = GAMEMODE.PaintShopFrame
 		frame.Title = Label(frame, "ZSMenuScaledTitle", color_white) SetText(frame.Title, translate.Get("classes_undeadclasses"))
 		frame.Subtitle = Label(frame, "ZSMenuScaledSmall", colors.muted)
 		frame.CloseButton = frame:Add("DButton") frame.CloseButton:SetText("X") self:StyleShopButton(frame.CloseButton, false, true)

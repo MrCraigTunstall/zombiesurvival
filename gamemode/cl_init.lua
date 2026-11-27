@@ -554,12 +554,11 @@ end
 
 
 local OSTintro = 0
-local texHumanHealthBar = surface.GetTextureID("zombiesurvival/healthbar__human")
 function GM:HumanHUD(screenscale)
 	local h = ScrH()
 	
 	if GetConVar("zs_classichud"):GetBool() then
-	self:DrawHealthBar(screenscale * 24, h - 272 * screenscale, MySelf:Health(), MySelf:GetMaxHealth(), texHumanHealthBar, screenscale, MySelf:GetPoisonDamage())
+	self:DrawHealthBar(screenscale * 24, h - 272 * screenscale, MySelf:Health(), MySelf:GetMaxHealth(), nil, screenscale, MySelf:GetPoisonDamage())
 	end
 
 	self:DrawPreparationHUD()
@@ -601,7 +600,7 @@ function GM:ZombieHUD(screenscale)
 	local curtime, h = CurTime(), ScrH()
 
 	if GetConVar("zs_classichud"):GetBool() then
-	self:DrawHealthBar(screenscale * 24, h - 272 * screenscale, MySelf:Health(), MySelf:GetMaxHealthEx(), texHumanHealthBar, screenscale)
+	self:DrawHealthBar(screenscale * 24, h - 272 * screenscale, MySelf:Health(), MySelf:GetMaxHealthEx(), nil, screenscale)
 	end
 	
 	self:DrawPreparationHUD()

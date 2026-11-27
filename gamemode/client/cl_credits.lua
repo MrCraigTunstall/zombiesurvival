@@ -94,12 +94,8 @@ local function OpenCredits(index)
 		frame:SetDraggable(false)
 		frame:SetDeleteOnClose(false)
 		GAMEMODE:StyleShopFrame(frame)
-		local colors, background = GAMEMODE.ShopColors, Color(15, 20, 26)
-		frame.Paint = function(_, width, height)
-			draw.RoundedBox(U(8), 0, 0, width, height, background)
-			draw.RoundedBox(U(8), 0, 0, width, U(72), colors.header)
-			surface.SetDrawColor(colors.accent) surface.DrawRect(U(16), U(70), width - U(32), U(2))
-		end
+		local colors = GAMEMODE.ShopColors
+		frame.Paint = GAMEMODE.PaintShopFrame
 		local nativeThink = frame.Think
 		frame.Think = function(panel)
 			if not panel:IsVisible() then return end
@@ -119,7 +115,7 @@ local function OpenCredits(index)
 			if list.GetVBar then
 				local bar = list:GetVBar()
 				bar:SetWide(U(12))
-				bar.Paint = function(_, width, height) draw.RoundedBox(U(4), 0, 0, width, height, background) end
+				bar.Paint = function(_, width, height) draw.RoundedBox(U(4), 0, 0, width, height, colors.background) end
 				for _, button in ipairs({bar.btnUp, bar.btnDown, bar.btnGrip}) do
 					button.Paint = function(panel, width, height) draw.RoundedBox(U(4), 0, 0, width, height, panel.Hovered and colors.hover or colors.row) end
 				end
@@ -128,7 +124,7 @@ local function OpenCredits(index)
 			item.Tab:SetFont("ZSMenuScaledSmall")
 			item.Tab:SetTextColor(color_white)
 			item.Tab.Paint = function(tab, width, height)
-				draw.RoundedBox(U(4), 0, 0, width, height, frame.Sheet:GetActiveTab() == tab and GAMEMODE.ShopColors.hover or GAMEMODE.ShopColors.row)
+				ZSHUDStyle.Button(0, 0, width, height, tab.Hovered, frame.Sheet:GetActiveTab() == tab, false)
 			end
 			frame.Tabs[#frame.Tabs+1] = item.Tab
 		end

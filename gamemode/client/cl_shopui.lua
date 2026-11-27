@@ -1,38 +1,47 @@
-surface.CreateFont("ZSMenuTitle", {font = "Roboto", size = 24, weight = 700, antialias = true, extended = true})
+surface.CreateFont("ZSMenuTitle", {font = "hidden_vrs", size = 26, weight = 0, antialias = true, extended = true})
 surface.CreateFont("ZSMenuBody", {font = "Roboto", size = 16, weight = 500, antialias = true, extended = true})
 surface.CreateFont("ZSMenuSmall", {font = "Roboto", size = 13, weight = 500, antialias = true, extended = true})
 
-local scaledFonts = {Title = {24, 700}, Body = {16, 500}, Small = {13, 500}}
+local scaledFonts = {Title = {26, 0, "hidden_vrs"}, Body = {16, 500}, Small = {13, 500}}
 function GM:RefreshMenuScale()
 	local width, height = ScrW(), ScrH()
 	local scale = math.max(1, math.min(2, width / 1920, height / 1080))
 	if self.MenuScale == scale then return scale end
 	self.MenuScale = scale
 	for name, spec in pairs(scaledFonts) do
-		surface.CreateFont("ZSMenuScaled" .. name, {font = "Roboto", size = math.floor(spec[1] * scale + 0.5), weight = spec[2], antialias = true, extended = true})
+		surface.CreateFont("ZSMenuScaled" .. name, {font = spec[3] or "Roboto", size = math.floor(spec[1] * scale + 0.5), weight = spec[2], antialias = true, extended = true})
 	end
 	return scale
 end
 GM:RefreshMenuScale()
 hook.Add("OnScreenSizeChanged", "ZSMenuScaledFonts", function() GAMEMODE:RefreshMenuScale() end)
 
-GM.ShopColors = {background = Color(15, 20, 26, 250), header = Color(22, 30, 39), row = Color(26, 35, 45),
-	hover = Color(37, 49, 62), selected = Color(28, 66, 53), accent = Color(80, 205, 135), muted = Color(175, 189, 202)}
+local style = ZSHUDStyle
+GM.ShopColors = {background = style.Background, header = Color(100, 100, 100, 100), row = Color(18, 18, 18, 185),
+	hover = Color(42, 42, 42, 220), selected = Color(40, 20, 20, 210), accent = style.Accent,
+	muted = style.Muted, border = style.Border, text = style.Text, warning = style.Warning}
 local colors = GM.ShopColors
+
+local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
+
+function GM:PaintShopFrame(width, height)
+	local headerHeight = self.ShopHeaderHeight or 72
+	style.Card(0, 0, width, height)
+	surface.SetDrawColor(colors.header)
+	surface.DrawRect(0, 0, width, U(headerHeight))
+	surface.SetDrawColor(colors.border)
+	surface.DrawRect(0, U(headerHeight), width, math.max(1, U(1)))
+	if height > U(150) then surface.DrawRect(U(12), height - U(50), width - U(24), math.max(1, U(1))) end
+end
 
 function GM:StyleShopFrame(frame)
 	if self.RefreshCatalogueTranslations then self:RefreshCatalogueTranslations() end
-	frame.Paint = function(self, width, height)
-		draw.RoundedBox(8, 0, 0, width, height, colors.background)
-		draw.RoundedBox(8, 0, 0, width, 72, colors.header)
-		surface.SetDrawColor(colors.accent)
-		surface.DrawRect(16, 70, width - 32, 2)
-	end
+	frame.Paint = self.PaintShopFrame
 end
 
 local function SetStyledDisabled(self, disabled)
 	local result = self.ZSNativeSetDisabled(self, disabled)
-	local foreground = disabled and colors.muted or self.ZSButtonPrimary and colors.background or color_white
+	local foreground = disabled and colors.muted or colors.text
 	if foreground ~= self.ZSButtonForeground then
 		self.ZSButtonForeground = foreground
 		self:SetTextColor(foreground)
@@ -48,18 +57,21 @@ function GM:StyleShopButton(button, primary, scaled)
 	button.SetDisabled = SetStyledDisabled
 	button:SetDisabled(not button:IsEnabled())
 	button.Paint = function(self, width, height)
-		draw.RoundedBox(5, 0, 0, width, height, not self:IsEnabled() and colors.row
-			or self.ZSButtonPrimary and colors.accent or self.Hovered and colors.hover or colors.row)
+		style.Button(0, 0, width, height, self.Hovered or self.Depressed, self.ZSButtonPrimary, not self:IsEnabled())
 	end
 end
 
 function GM:PaintShopItem(width, height)
-	draw.RoundedBox(5, 0, 0, width, height, self.On and colors.selected or self.Hovered and colors.hover or colors.row)
+	local selected = self.On or self.Selected
+	surface.SetDrawColor(selected and colors.selected or self.Hovered and colors.hover or colors.row)
+	surface.DrawRect(0, 0, width, height)
+	surface.SetDrawColor(selected and colors.accent or colors.border)
+	surface.DrawOutlinedRect(0, 0, width, height)
 end
 
 function GM:PaintShopSearch(width, height)
-	draw.RoundedBox(5, 0, 0, width, height, colors.row)
-	self:DrawTextEntryText(color_white, colors.selected, colors.accent)
+	style.Inset(0, 0, width, height, self:HasFocus() and colors.accent)
+	self:DrawTextEntryText(colors.text, colors.selected, colors.accent)
 	if self:GetValue() == "" then
 		draw.SimpleText(self:GetPlaceholderText() or "", self.ZSMenuScaled and "ZSMenuScaledBody" or "ZSMenuBody", 8 * (self.ZSMenuScaled and GAMEMODE.MenuScale or 1), height * 0.5, colors.muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
 	end
@@ -68,7 +80,7 @@ end
 function GM:StyleShopSearch(entry, scaled)
 	entry.ZSMenuScaled = scaled
 	entry:SetFont(scaled and "ZSMenuScaledBody" or "ZSMenuBody")
-	entry:SetTextColor(color_white)
+	entry:SetTextColor(colors.text)
 	entry:SetHighlightColor(colors.selected)
 	entry:SetCursorColor(colors.accent)
 	entry.Paint = self.PaintShopSearch
@@ -230,10 +242,10 @@ function GM:ShowShopMessage(text, title, buttonText)
   button:SetSize(wide - U(32), U(30))
  end
  frame.Paint = function(panel, wide, tall)
-  draw.RoundedBox(U(8), 0, 0, wide, tall, colors.background)
-  draw.RoundedBox(U(8), 0, 0, wide, U(38), colors.header)
+  style.Card(0, 0, wide, tall, colors.accent)
+  style.Inset(U(8), U(8), wide - U(16), U(30))
   surface.SetDrawColor(colors.accent)
-  surface.DrawRect(U(12), U(38), wide - U(24), U(2))
+  surface.DrawRect(U(8), U(12), U(2), U(22))
  end
  local wide = frame:GetWide()
  body:SetWide(wide - U(32))

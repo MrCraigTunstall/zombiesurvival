@@ -34,12 +34,7 @@ function GM:OpenBeaconMenu(weapon)
   self.ZSBeaconFrame = frame
   frame:SetTitle("") frame:ShowCloseButton(false) frame:SetDraggable(false) frame:SetDeleteOnClose(false)
   self:StyleShopFrame(frame)
-  frame.Paint = function(_, width, height)
-   draw.RoundedBox(U(8), 0, 0, width, height, GAMEMODE.ShopColors.background)
-   draw.RoundedBox(U(8), 0, 0, width, U(72), GAMEMODE.ShopColors.header)
-   surface.SetDrawColor(GAMEMODE.ShopColors.accent)
-   surface.DrawRect(U(16), U(70), width - U(32), U(2))
-  end
+  frame.Paint = GAMEMODE.PaintShopFrame
   frame.Heading = EasyLabel(frame, "", "ZSMenuScaledTitle", color_white)
   frame.Description = EasyLabel(frame, "", "ZSMenuScaledSmall", self.ShopColors.muted)
   frame.Description:SetWrap(true)

@@ -1,7 +1,7 @@
 local style = ZSHUDStyle
-local track = style.Track
-local damageColor = style.Warning
 local muted = style.Muted
+local healthColor = Color(0, 130, 0, 240)
+local damageTrail = Color(110, 48, 38, 150)
 local poisonColor = Color(205, 205, 65)
 local bleedColor = Color(235, 80, 85)
 local ghoulColor = Color(185, 120, 225)
@@ -106,7 +106,7 @@ function PANEL:Paint(width, height)
 		self.Trail = math.Approach(self.Trail, fraction, FrameTime() * 0.65)
 	end
 	self.LastFraction, self.HealthAlive = fraction, alive
-	local healthColor = fraction <= 0.25 and style.Danger or fraction <= 0.5 and style.Warning or style.Accent
+	healthColor.r, healthColor.g = 130 * (1 - fraction), 130 * fraction
 	width = self.MeterWidth or width
 	local poison, bleed = lp:GetPoisonDamage(), lp:GetBleedDamage()
 	local ghoul = lp:GetStatus("ghoultouch")
@@ -120,11 +120,12 @@ function PANEL:Paint(width, height)
 		width = self.MeterWidth
 	end
 	local inset, barwidth = 16 * scale, width - 32 * scale
+	local captionWidth = math.min(90 * scale, barwidth * 0.3)
 	if self.NumberHealth ~= health or self.NumberWidth ~= width or self.NumberScale ~= scale or self.NumberMaximum ~= maximum then
 		self.NumberHealth, self.NumberWidth, self.NumberMaximum, self.NumberScale = health, width, maximum, scale
 		surface.SetFont("ZSHUDLabel")
 		local maximumWidth = surface.GetTextSize(self.HealthMaximumText)
-		local available = math.max(0, barwidth - maximumWidth - 12 * scale)
+		local available = math.max(0, barwidth - captionWidth - maximumWidth - 24 * scale)
 		self.HealthFont = "ZSHUDHealth"
 		for _, font in ipairs(healthFonts) do
 			self.HealthFont = font
@@ -133,27 +134,25 @@ function PANEL:Paint(width, height)
 		end
 		self.HealthValueWidth = surface.GetTextSize(health)
 		self.StackMaximum = self.HealthValueWidth > available
+		if self.StackMaximum then
+			available = math.max(0, barwidth - captionWidth - 8 * scale)
+			for _, font in ipairs(healthFonts) do
+				self.HealthFont = font
+				surface.SetFont(font)
+				if surface.GetTextSize(health) <= available then break end
+			end
+			self.HealthValueWidth = surface.GetTextSize(health)
+		end
 	end
-	style.Card(0, 0, width, height, healthColor, true)
-	draw.RoundedBox(6 * scale, inset, 16 * scale, 25 * scale, 25 * scale, style.GlassSurface)
-	surface.SetDrawColor(ghosting and ghostColor or healthColor)
-	surface.DrawRect(inset + 7 * scale, 27 * scale, 11 * scale, 3 * scale)
-	surface.DrawRect(inset + 11 * scale, 23 * scale, 3 * scale, 11 * scale)
 	if self.CaptionWidth ~= width or self.CaptionScale ~= scale or self.CaptionRevision ~= revision or self.CaptionGhosting ~= ghosting then
 		self.CaptionWidth, self.CaptionRevision, self.CaptionGhosting, self.CaptionScale = width, revision, ghosting, scale
-		self.HealthCaption = style.Fit(ghosting and captions.health_ghosting or captions.health, "ZSHUDLabel", math.max(0, barwidth - 34 * scale))
+		self.HealthCaption = style.Fit(ghosting and captions.health_ghosting or captions.health, "ZSHUDLabel", captionWidth)
 	end
-	draw.SimpleText(self.HealthCaption, "ZSHUDLabel", inset + 34 * scale, 28 * scale, ghosting and ghostColor or muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-	draw.SimpleText(health, self.HealthFont, inset - 1, (self.StackMaximum and 57 or 69) * scale, style.Text, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-	draw.SimpleText(self.HealthMaximumText, "ZSHUDLabel", self.StackMaximum and width - inset or inset + self.HealthValueWidth + 8 * scale, (self.StackMaximum and 79 or 76) * scale, muted, self.StackMaximum and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
-	surface.SetDrawColor(track)
-	surface.DrawRect(inset, 91 * scale, barwidth, 10 * scale)
-	surface.SetDrawColor(damageColor)
-	surface.DrawRect(inset, 91 * scale, barwidth * self.Trail, 10 * scale)
-	surface.SetDrawColor(healthColor)
-	surface.DrawRect(inset, 91 * scale, barwidth * fraction, 10 * scale)
-	surface.SetDrawColor(style.Background)
-	for index = 1, 9 do surface.DrawRect(inset + barwidth * index * 0.1, 91 * scale, math.max(1, scale), 10 * scale) end
+	local valueX = inset + captionWidth + 8 * scale
+	draw.SimpleText(self.HealthCaption, "ZSHUDLabel", inset, 30 * scale, ghosting and ghostColor or muted, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	draw.SimpleText(health, self.HealthFont, valueX, (self.StackMaximum and 25 or 30) * scale, healthColor, TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	draw.SimpleText(self.HealthMaximumText, "ZSHUDLabel", self.StackMaximum and width - inset or valueX + self.HealthValueWidth + 8 * scale, (self.StackMaximum and 49 or 37) * scale, muted, self.StackMaximum and TEXT_ALIGN_RIGHT or TEXT_ALIGN_LEFT, TEXT_ALIGN_CENTER)
+	GAMEMODE:DrawHealthMeter(inset, 72 * scale, barwidth, 26 * scale, scale, fraction, healthColor, self.Trail, poison / maximum, poisonColor)
 	local statusX, statusY, statusWidth = inset, 112 * scale, barwidth
 	if compact then
 		style.Card(width + 8 * scale, 0, self.StatusCardWidth, 112 * scale, nil, true)
@@ -179,6 +178,33 @@ end)
 
 local colHealth = Color(0, 130, 0, 240)
 local colPoison = Color(220, 220, 0, 240)
+local meterFrame = Color(145, 145, 145, 230)
+local meterTrack = Color(0, 0, 0, 205)
+function GM:DrawHealthMeter(x, y, width, height, scale, fraction, color, trail, poison, poisonTint)
+ if width <= 0 or height <= 0 then return end
+ local stroke = math.min(2 * scale, width * 0.25, height * 0.25)
+ local innerX, innerY = x + stroke, y + stroke
+ local innerWidth, innerHeight = width - stroke * 2, height - stroke * 2
+ fraction = math.min(1, math.max(0, fraction))
+ local fill = innerWidth * fraction
+ surface.SetDrawColor(meterFrame)
+ surface.DrawRect(x, y, width, height)
+ surface.SetDrawColor(meterTrack)
+ surface.DrawRect(innerX, innerY, innerWidth, innerHeight)
+ if fill > 0 then
+  surface.SetDrawColor(color)
+  surface.DrawRect(innerX, innerY, fill, innerHeight)
+ end
+ if trail and trail > fraction then
+  surface.SetDrawColor(damageTrail)
+  surface.DrawRect(innerX + fill, innerY, innerWidth * (math.min(1, trail) - fraction), innerHeight)
+ end
+ if poison and poison > 0 and fraction < 1 then
+  surface.SetDrawColor(poisonTint or colPoison)
+  surface.DrawRect(innerX + fill, innerY, innerWidth * math.min(poison, 1 - fraction), innerHeight * 16 / 26)
+ end
+end
+
 function GM:DrawHealthBar(x, y, health, maxhealth, bartexture, screenscale, poisondamage)
  local pl = MySelf
  if not IsValid(pl) then return end
@@ -187,20 +213,7 @@ function GM:DrawHealthBar(x, y, health, maxhealth, bartexture, screenscale, pois
  local healthfrac = math.min(1, health / math.max(1, maxhealth))
  colHealth.g = 130 * healthfrac
  colHealth.r = 130 - colHealth.g
- if health > 0 then
-  local barx, bary = x + screenscale * 72, y + screenscale * 99
-  local maxbarwidth = screenscale * 405
-  local barwidth = maxbarwidth * healthfrac
-  surface.SetDrawColor(colHealth)
-  surface.DrawRect(barx, bary, barwidth, screenscale * 26)
-  if poisondamage and poisondamage > 0 and barwidth < maxbarwidth then
-   surface.SetDrawColor(colPoison)
-   surface.DrawRect(barx + barwidth, bary, math.min(maxbarwidth * poisondamage / math.max(1, maxhealth), maxbarwidth - barwidth), screenscale * 16)
-  end
- end
- surface.SetTexture(bartexture)
- surface.SetDrawColor(150, 150, 150, 240)
- surface.DrawTexturedRect(x, y, 512 * screenscale, 256 * screenscale)
+ self:DrawHealthMeter(x + screenscale * 72, y + screenscale * 99, screenscale * 405, screenscale * 26, screenscale, healthfrac, colHealth, nil, health > 0 and poisondamage and poisondamage / math.max(1, maxhealth))
  draw.SimpleText(translate.Get("health"), "ZSHUDFontSmall", x + screenscale * 70, y + screenscale * 55, COLOR_GRAY, TEXT_ALIGN_LEFT)
  draw.SimpleText(health, "ZSHUDFont", x + screenscale * 180, y + screenscale * 48, colHealth, TEXT_ALIGN_LEFT)
  if pl:Team() ~= TEAM_UNDEAD then

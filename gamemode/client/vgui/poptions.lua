@@ -1,6 +1,5 @@
 if IsValid(pOptions) then pOptions:Remove() pOptions = nil end
 
-local background = Color(15, 20, 26)
 local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
 local StyleOptions
 
@@ -533,19 +532,15 @@ function MakepOptions()
 			if panel.LayoutDirty then Layout(panel) end
 			if nativeThink then return nativeThink(panel) end
 		end
-		frame.Paint = function(_, width, height)
-			draw.RoundedBox(8, 0, 0, width, height, background)
-			draw.RoundedBoxEx(8, 0, 0, width, U(54), GAMEMODE.ShopColors.header, true, true, false, false)
-			surface.SetDrawColor(GAMEMODE.ShopColors.accent)
-			surface.DrawRect(0, U(52), width, U(2))
-		end
+		frame.ShopHeaderHeight = 54
+		frame.Paint = GAMEMODE.PaintShopFrame
 		frame.Title = EasyLabel(frame, translate.Get("mm_options"), "ZSMenuScaledTitle", color_white)
 		frame.Sheet = vgui.Create("DPropertySheet", frame)
 		frame.Sheet:SetPadding(U(8))
 		GAMEMODE:ScaleMenuSheet(frame.Sheet)
 		frame.Sheet:SetFadeTime(0)
 		frame.Sheet.Paint = function(self, width, height)
-			draw.RoundedBox(5, 0, U(20), width, height - U(20), GAMEMODE.ShopColors.row)
+			ZSHUDStyle.Inset(0, U(20), width, height - U(20))
 		end
 		local categories = {
 			{"options_weapon", "icon16/gun.png", BuildWeapons},
@@ -587,7 +582,7 @@ function MakepOptions()
 			item.Tab:SetTextColor(color_white)
 			item.Tab.Paint = function(tab, width, height)
 				local selected = frame.Sheet:GetActiveTab() == tab
-				draw.RoundedBox(4, 0, 0, width, height, selected and GAMEMODE.ShopColors.hover or GAMEMODE.ShopColors.row)
+				ZSHUDStyle.Button(0, 0, width, height, tab.Hovered, selected, false)
 				if selected then surface.SetDrawColor(GAMEMODE.ShopColors.accent) surface.DrawRect(4, height - 2, width - 8, 2) end
 			end
 		end

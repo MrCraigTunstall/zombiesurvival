@@ -1,9 +1,8 @@
 local function U(value) return math.floor(value * (GAMEMODE.MenuScale or 1) + 0.5) end
-local rowColor = Color(29, 37, 46)
-local background = Color(15, 20, 26)
-local selectedColor = Color(32, 77, 58)
-local muted = Color(165, 178, 191)
-local accent = Color(95, 220, 145)
+local rowColor = GM.ShopColors.row
+local selectedColor = GM.ShopColors.selected
+local muted = GM.ShopColors.muted
+local accent = GM.ShopColors.accent
 local nextCheckout = 0
 if IsValid(pMutation) then pMutation:Remove() pMutation = nil end
 
@@ -219,11 +218,7 @@ function MakepMutationShop(used)
 		self.CloseButton:SetSize(U(30), U(24)) self.CloseButton:SetPos(width - U(38), U(4))
 	end
 	GAMEMODE:StyleShopFrame(frame)
-	frame.Paint = function(_, width, height)
-		draw.RoundedBox(U(8), 0, 0, width, height, background)
-		draw.RoundedBox(U(8), 0, 0, width, U(84), GAMEMODE.ShopColors.header)
-		surface.SetDrawColor(accent) surface.DrawRect(U(16), U(82), width - U(32), 2)
-	end
+	frame.ShopHeaderHeight = 84
 	if IsValid(frame.btnMinim) then frame.btnMinim:SetVisible(false) end
 	if IsValid(frame.btnMaxim) then frame.btnMaxim:SetVisible(false) end
 	local header = vgui.Create("DPanel", frame)
@@ -429,7 +424,9 @@ end
 function PANEL:Paint(w, h)
 	local item = self.Item
 	if not item then return end
-	draw.RoundedBox(U(4), 0, 0, w, h, self.Selected and selectedColor or rowColor)
+	GAMEMODE.PaintShopItem(self, w, h)
+	surface.SetDrawColor(GAMEMODE.ShopColors.border)
+	surface.DrawRect(U(12), self.PriceY - U(4), w - U(24), math.max(1, U(1)))
 	local color = self.Owned and muted or self:IsEnabled() and color_white or muted
 	for index, text in ipairs(self.TitleLines or {}) do draw.SimpleText(text, "ZSMenuScaledBody", U(12), U(10) + (index - 1) * U(20), color) end
 	for index, text in ipairs(self.DescriptionLines or {}) do draw.SimpleText(text, "ZSMenuScaledSmall", U(12), self.DescriptionY + (index - 1) * U(18), muted) end

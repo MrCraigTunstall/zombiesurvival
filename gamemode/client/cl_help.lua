@@ -30,11 +30,11 @@ end
 function GM:BuildSurvivalGuideHTML(entry)
 	local pixels = math.floor(16 * (self.MenuScale or 1) + 0.5)
 	return [[<!doctype html><html><head><meta charset="utf-8"><style>html{font-size:]]..pixels..[[px}
-	*{box-sizing:border-box}body{margin:0;background:#1a232d;color:#eff4f8;font:1rem/1.65 Arial,sans-serif;overflow-wrap:anywhere}
-	main{max-width:56.25rem;margin:auto;padding:1.5rem}h1{font-size:1.5rem;line-height:1.25;color:#50cd87;margin:0 0 1.25rem}
+	*{box-sizing:border-box}body{margin:0;background:#171717;color:#ebebeb;font:1rem/1.65 Arial,sans-serif;overflow-wrap:anywhere}
+	main{max-width:56.25rem;margin:auto;padding:1.5rem}h1{font-size:1.5rem;line-height:1.25;color:#df7068;margin:0 0 1.25rem}
 	p{margin:0 0 1.125rem}ul{padding-left:1.5rem;margin:.75rem 0 1.25rem}li{margin:0 0 .75rem}b,strong{color:#fff}
-	a{color:#50cd87}::-webkit-scrollbar{width:.625rem}::-webkit-scrollbar-track{background:#141b23}
-	::-webkit-scrollbar-thumb{background:#394b5e;border-radius:.3125rem}
+	a{color:#df7068}::-webkit-scrollbar{width:.625rem}::-webkit-scrollbar-track{background:#101010}
+	::-webkit-scrollbar-thumb{background:#555555;border-radius:.3125rem}
 	@media(max-width:600px){main{padding:1rem}body{font-size:.9375rem}h1{font-size:1.375rem}}
 	</style></head><body><main><h1>]]..EscapeHTML(translate.Get(entry.Name))..[[</h1>]]..translate.Get(entry.Content)..[[</main></body></html>]]
 end
@@ -95,12 +95,7 @@ function MakepHelp()
 		frame:SetDraggable(false)
 		frame:SetDeleteOnClose(false)
 		GAMEMODE:StyleShopFrame(frame)
-		local colors, background = GAMEMODE.ShopColors, Color(15, 20, 26)
-		frame.Paint = function(_, width, height)
-			draw.RoundedBox(U(8), 0, 0, width, height, background)
-			draw.RoundedBox(U(8), 0, 0, width, U(72), colors.header)
-			surface.SetDrawColor(colors.accent) surface.DrawRect(U(16), U(70), width - U(32), U(2))
-		end
+		frame.Paint = GAMEMODE.PaintShopFrame
 		local nativeThink = frame.Think
 		frame.Think = function(panel)
 			if not panel:IsVisible() then return end
@@ -113,7 +108,7 @@ function MakepHelp()
 		GAMEMODE:ScaleMenuSheet(frame.Sheet)
 		frame.Sheet:SetPadding(U(8))
 		frame.Sheet:SetFadeTime(0)
-		frame.Sheet.Paint = function(self, width, height) draw.RoundedBox(U(5), 0, U(20), width, height - U(20), GAMEMODE.ShopColors.row) end
+		frame.Sheet.Paint = function(self, width, height) ZSHUDStyle.Inset(0, U(20), width, height - U(20)) end
 		frame.Browser = vgui.Create("DHTML", frame)
 		frame.LocalizedLabels = {{frame.Title, "help_help"}, {frame.Subtitle, "mm_guide_description"}}
 		frame.Browser:SetAllowLua(false)
@@ -136,7 +131,7 @@ function MakepHelp()
 			item.Tab:SetTextColor(color_white)
 			frame.LocalizedLabels[#frame.LocalizedLabels + 1] = {item.Tab, entry.Name}
 			item.Tab.Paint = function(tab, width, height)
-				draw.RoundedBox(U(4), 0, 0, width, height, frame.Sheet:GetActiveTab() == tab and GAMEMODE.ShopColors.hover or GAMEMODE.ShopColors.row)
+				ZSHUDStyle.Button(0, 0, width, height, tab.Hovered, frame.Sheet:GetActiveTab() == tab, false)
 			end
 		end
 		frame.BackButton = vgui.Create("DButton", frame)

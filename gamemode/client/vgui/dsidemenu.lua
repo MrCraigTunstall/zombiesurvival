@@ -1,15 +1,15 @@
 local PANEL = {}
 local menus = setmetatable({}, {__mode = "k"})
-local background = Color(14, 21, 28, 222)
-local track = Color(24, 33, 44, 200)
-local grip = Color(107, 229, 177, 180)
-local border = Color(158, 180, 190, 45)
-local action = Color(28, 42, 49, 215)
-local hovered = Color(40, 65, 67, 235)
+local track = Color(5, 5, 5, 120)
+local grip = Color(180, 180, 180, 180)
+local border = Color(100, 100, 100, 90)
+local hovered = Color(55, 55, 55, 180)
+local actionBackground = Color(5, 5, 5, 120)
+local accent = Color(180, 100, 0, 200)
+local gradient = surface.GetTextureID("gui/gradient")
 
 local function PaintAction(self, width, height)
- local scale = BetterScreenScale()
- draw.RoundedBox(5 * scale, 0, 0, width, height, self:IsHovered() and hovered or action)
+ draw.RoundedBox(6, 0, 0, width, height, self:IsHovered() and hovered or actionBackground)
  return false
 end
 
@@ -93,17 +93,20 @@ end
 function PANEL:Paint(width, height)
  local scale = self.LayoutScale or BetterScreenScale()
  local inset = U(16, scale)
- draw.RoundedBox(8 * scale, U(8, scale), U(8, scale), width - U(16, scale), height - U(16, scale), background)
+ surface.SetDrawColor(5, 5, 5, 180)
+ surface.DrawRect(width * 0.4, 0, width * 0.6, height)
+ surface.SetTexture(gradient)
+ surface.DrawTexturedRectRotated(width * 0.2, height * 0.5, width * 0.4, height, 180)
  surface.SetDrawColor(border)
  surface.DrawRect(inset, U(58, scale), width - inset * 2, 1)
  draw.SimpleText(self.TitleText or "", "ZSHUDTitle", inset, U(12, scale), ZSHUDStyle.Text)
  draw.SimpleText(self.HintText or "", "ZSHUDFontTinyNS", inset, U(40, scale), ZSHUDStyle.Muted)
- draw.SimpleText(self.AmmoText or "", "ZSHUDFontTinyNS", inset, U(64, scale), ZSHUDStyle.Accent)
+ draw.SimpleText(self.AmmoText or "", "ZSHUDFontTinyNS", inset, U(64, scale), accent)
  local bar = self.Scroll:GetVBar()
  local right = width - inset - (bar.Enabled and bar:GetWide() or 0)
  draw.SimpleText(self.DropText or "", "ZSHUDFontTinyNS", right - U(54, scale), U(64, scale), ZSHUDStyle.Muted, TEXT_ALIGN_CENTER)
  draw.SimpleText(self.GiveText or "", "ZSHUDFontTinyNS", right - U(20, scale), U(64, scale), ZSHUDStyle.Muted, TEXT_ALIGN_CENTER)
- draw.SimpleText(self.ActionsText or "", "ZSHUDFontTinyNS", inset, self.ActionsTop - U(24, scale), ZSHUDStyle.Accent)
+ draw.SimpleText(self.ActionsText or "", "ZSHUDFontTinyNS", inset, self.ActionsTop - U(24, scale), accent)
 end
 
 function PANEL:AddItem(item)
